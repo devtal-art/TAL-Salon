@@ -37,7 +37,7 @@ const inputClass = (hasError) =>
  * Final step: shows a summary of the answers (each editable) and collects
  * the client's contact details.
  */
-export default function ContactStep({ serviceName, summary, contact, onChange, onEdit, onSubmit, status, headingRef }) {
+export default function ContactStep({ serviceName, summary, contact, onChange, onEdit, onSubmit, status, errorMessage, headingRef }) {
   const [errors, setErrors] = useState({});
   const [attempted, setAttempted] = useState(false);
 
@@ -104,6 +104,7 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
             id="contact-name"
             type="text"
             autoComplete="name"
+            maxLength={100}
             value={contact.name}
             onChange={update('name')}
             aria-invalid={Boolean(errors.name)}
@@ -116,6 +117,7 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
             id="contact-phone"
             type="tel"
             autoComplete="tel"
+            maxLength={25}
             inputMode="tel"
             value={contact.phone}
             onChange={update('phone')}
@@ -130,6 +132,7 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
               id="contact-email"
               type="email"
               autoComplete="email"
+              maxLength={150}
               value={contact.email}
               onChange={update('email')}
               aria-invalid={Boolean(errors.email)}
@@ -143,6 +146,7 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
             <textarea
               id="contact-notes"
               rows={3}
+              maxLength={1000}
               value={contact.notes}
               onChange={update('notes')}
               placeholder="e.g. preferred time, special requests, allergies"
@@ -165,7 +169,7 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
 
       {status === 'error' && (
         <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-body-sm text-red-800">
-          Sorry, something went wrong while sending your enquiry. Please try again.
+          {errorMessage || 'Sorry, something went wrong while sending your enquiry. Please try again.'}
         </p>
       )}
 

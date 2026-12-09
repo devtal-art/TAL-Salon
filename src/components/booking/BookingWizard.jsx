@@ -3,7 +3,7 @@ import { HiArrowLeft } from 'react-icons/hi';
 import { bookingFlows, welcomeMessage } from '../../data/bookingFlow';
 import { getService, services } from '../../data/services';
 import { countRemainingSteps, getNextStepId, getStep, normaliseOption } from '../../lib/flowEngine';
-import { submitEnquiry } from '../../lib/submitEnquiry';
+import { EnquiryError, submitEnquiry } from '../../lib/submitEnquiry';
 import OptionButton from './OptionButton';
 import ProgressBar from './ProgressBar';
 import ContactStep from './ContactStep';
@@ -30,6 +30,7 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
   const [answers, setAnswers] = useState({});
   const [contact, setContact] = useState(emptyContact);
   const [status, setStatus] = useState('idle'); // idle | sending | error
+  const [errorMessage, setErrorMessage] = useState('');
 
   const current = path[path.length - 1];
   const flow = serviceId ? bookingFlows[serviceId] : null;
@@ -78,6 +79,7 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
     setAnswers({});
     setContact(emptyContact);
     setStatus('idle');
+    setErrorMessage('');
   };
 
   // Only the answers on the path actually taken (an answer given on a branch
@@ -93,22 +95,23 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
       return;
     }
     setStatus('sending');
+    setErrorMessage('');
     try {
       await submitEnquiry({
-        service: service.name,
-        answers: summary.map(({ question, answer: a }) => ({ question, answer: a })),
+        serviceId,
+        answers: Object.fromEntries(summary.map(({ stepId, answer: a }) => [stepId, a])),
         contact: {
           name: contact.name.trim(),
           phone: contact.phone.trim(),
           email: contact.email.trim(),
           notes: contact.notes.trim(),
         },
-        submittedAt: new Date().toISOString(),
       });
       setStatus('idle');
       setPath((prev) => [...prev, DONE]);
     } catch (err) {
       console.error(err);
+      setErrorMessage(err instanceof EnquiryError ? err.message : '');
       setStatus('error');
     }
   };
@@ -132,6 +135,7 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
         onEdit={editStep}
         onSubmit={submit}
         status={status}
+        errorMessage={errorMessage}
         headingRef={headingRef}
       />
     );

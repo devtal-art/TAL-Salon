@@ -21,7 +21,7 @@ Other commands:
 | ----------------- | ----------------------------------------------------- |
 | `npm run build`   | Creates the production site in `dist/`                |
 | `npm run preview` | Serves the `dist/` build locally to check it          |
-| `npm test`        | Checks the booking questions for mistakes             |
+| `npm test`        | Checks the booking questions and Sheet columns        |
 
 ## Pages
 
@@ -37,21 +37,57 @@ Other commands:
 | Welcome and thank-you messages               | `src/data/bookingFlow.js`     |
 | Service names, descriptions, photos          | `src/data/services.js`        |
 | Phone, email, address, hours, social links   | `src/config/site.js`          |
-| Where submitted enquiries are sent           | `src/lib/submitEnquiry.js`    |
+| Google Sheet tabs, column headers, alert email | `apps-script/Code.gs`        |
 | Brand colours and fonts                      | `src/index.css` (`@theme`)    |
 | Logo                                         | `src/assets/brand/`, `public/favicon.svg` |
 
 After editing the questions, run `npm test`. It checks that every question
-links to one that exists, that nothing loops, and that no question is
-unreachable.
+links to one that exists, that nothing loops, that no question is
+unreachable, and that `apps-script/Code.gs` has a column for every question.
+**Added or renamed a question id?** Add it to `SERVICES` in
+`apps-script/Code.gs` as well, then redeploy the script (step 6 below).
 
-## ⚠️ Form submissions are not connected yet
+## Booking form → Google Sheet
 
-Right now a submitted enquiry shows the thank-you message but is **not saved
-or sent anywhere**. Replace the body of `submitEnquiry()` in
-`src/lib/submitEnquiry.js` with your chosen destination (email service,
-WhatsApp, Google Sheets, your own API…). `formatEnquiry()` in the same file
-already turns an enquiry into a readable text message.
+Each enquiry is saved as one row in a Google Sheet, in the tab of the chosen
+service (Bridal & Makeup, Hair Services, Nail Services, Skin & Aesthetics),
+and an alert email is sent to the salon. The script is
+`apps-script/Code.gs`.
+
+**One-time setup**
+
+1. Create a new Google Sheet (e.g. "TAL Salon – Enquiries") with the Google
+   account that should own the data. Set File → Settings → Time zone to your
+   local time zone.
+2. Extensions → Apps Script. Replace everything in `Code.gs` with the contents
+   of `apps-script/Code.gs`, then save.
+3. ⚙️ Project Settings → Script Properties → Add script property:
+   `NOTIFY_EMAIL` = the email address that should get the alerts.
+4. Back in the editor, choose `setupSheet` in the function list and press
+   ▶ Run. Allow the permissions it asks for (Sheets and sending email). The
+   four tabs appear with their headers and a Status dropdown.
+5. Deploy → New deployment → type **Web app** → Execute as: **Me**, Who has
+   access: **Anyone** → Deploy. Copy the web app URL (ends in `/exec`).
+   Opening it in a browser should say "TAL Salon booking endpoint is running".
+6. Put that URL in the website:
+   - on your PC: create `.env.local` (copy `.env.example`) with
+     `VITE_BOOKING_ENDPOINT=<the URL>`, then restart `npm run dev`;
+   - on Vercel: Settings → Environment Variables → `VITE_BOOKING_ENDPOINT`,
+     then Deployments → ⋯ → Redeploy (the variable is built into the site, so
+     a redeploy is needed).
+
+**After changing `Code.gs`:** paste the new code, then Deploy → Manage
+deployments → ✏️ Edit → Version: **New version** → Deploy. The URL stays the
+same; without this step the old code keeps running. Also update
+`SCRIPT_VERSION` so the web app URL shows which version is live.
+
+**Status column:** new rows start as "New"; the team can change it to
+Contacted, Booked or Not interested. Columns can be moved, and extra columns
+(e.g. "Stylist") added by hand. The script finds its columns by header name.
+
+Without `VITE_BOOKING_ENDPOINT`, local development shows the thank-you message
+but saves nothing (a warning appears in the browser console), and the live
+site shows an error instead of pretending the enquiry was sent.
 
 ## Deploy
 
@@ -73,8 +109,8 @@ works.
 path serve `index.html` (a "single-page app" fallback), otherwise `/book` shows
 a 404 when refreshed.
 
-Before going live, connect the form (section above) and fill in
-`src/config/site.js`.
+Before going live, add the `VITE_BOOKING_ENDPOINT` environment variable (see
+"Booking form → Google Sheet" above) and fill in `src/config/site.js`.
 
 ## Brand colours
 
