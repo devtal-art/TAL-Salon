@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+/*
+  TAL Salon brand palette
+  ink   #211A19  primary – navigation, headings, footer, buttons
+  gold  #C6A36A  icons, borders, highlights, decorative details
+  cream #F7F2EC  page background, spacious content sections
+  rose  #D9B8AE  service cards, subtle backgrounds
+  mocha #6B5147  secondary headings, supporting text, hover states
+
+  Note: gold on cream is low-contrast, so gold is never used for body text on
+  light backgrounds – only for decoration there, or as text on dark ink.
+*/
+@theme {
+  --color-ink: #211a19;
+  --color-gold: #c6a36a;
+  --color-cream: #f7f2ec;
+  --color-rose: #d9b8ae;
+  --color-mocha: #6b5147;
+
+  /* Fonts are self-hosted (see main.jsx) – no request to Google. */
+  --font-display: "Playfair Display Variable", "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /*
+    ── TAL Salon type scale ──────────────────────────────────────────────
+    Use these instead of Tailwind's generic text sizes, e.g. class="text-h2".
+    Each one sets size + line height (+ letter spacing / weight where needed).
+    Headline sizes are fluid: they grow smoothly from phone to desktop.
+
+    Playfair Display (serif)            Poppins (sans)
+      text-display   hero headline        text-lead      intro paragraphs
+      text-h2        section titles       text-body      body copy, answers
+      text-h3        card titles          text-body-sm   card & supporting copy
+      text-question  booking questions    text-caption   tags, small notes
+      text-h4        small headings       text-label     buttons, navigation
+                                          text-eyebrow   small CAPS labels
+  */
+  --text-display: clamp(2.5rem, 1.7rem + 3.4vw, 4.25rem);
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.015em;
+
+  --text-h2: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.01em;
+
+  --text-h3: clamp(1.375rem, 1.27rem + 0.45vw, 1.625rem);
+  --text-h3--line-height: 1.25;
+
+  --text-question: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  --text-question--line-height: 1.2;
+  --text-question--letter-spacing: -0.005em;
+
+  --text-h4: 1.1875rem;
+  --text-h4--line-height: 1.35;
+
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  --text-lead--line-height: 1.65;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.7;
+
+  --text-body-sm: 0.9375rem;
+  --text-body-sm--line-height: 1.65;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.02em;
+  --text-label--font-weight: 500;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.25em;
+  --text-eyebrow--font-weight: 500;
+
+  --animate-fade-up: fade-up 0.45s ease-out both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  /*
+    Height of the sticky header. Used for the header itself and for
+    scroll-padding, so "#section" links and focused form fields never end up
+    hidden underneath the header.
+  */
+  :root {
+    --header-h: 4rem; /* phones */
+  }
+  @media (min-width: 640px) {
+    :root { --header-h: 5rem; }
+  }
+  /* short screens, e.g. phones in landscape: keep the header slim */
+  @media (max-height: 500px) {
+    :root { --header-h: 3.5rem; }
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-h);
+  }
+  body {
+    @apply bg-cream font-sans text-body text-ink antialiased;
+    /* never fake bold/italic – only use the real font files */
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+  /* Serif headings at a single, consistent weight; balanced line breaks so a
+     heading never ends with one lonely word on its last line. */
+  h1, h2, h3, h4 {
+    @apply font-display font-medium text-balance;
+  }
+  /* Body copy avoids a single short word on the last line. */
+  p, li, dd, label {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
