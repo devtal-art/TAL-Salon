@@ -24,7 +24,7 @@ export default function BookPage() {
 
   return (
     <section className="py-6 sm:py-12 lg:py-16 [@media(max-height:500px)]:py-4">
-      <div className="mx-auto grid max-w-7xl gap-10 px-3 min-[400px]:px-4 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+      <div className="mx-auto grid max-w-7xl gap-10 px-3 min-[400px]:px-4 sm:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-14">
         <aside className="hidden lg:block">
           <div className="sticky top-[calc(var(--header-h)+2rem)] overflow-hidden rounded-[2rem] bg-ink">
             <img

@@ -25,7 +25,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const welcomeMessage = {
-  greeting: 'Hello! 👋 Welcome to TAL Salon.',
+  greeting: 'Hello! Welcome to TAL Salon.',
   text: 'We are happy to assist you with your beauty and grooming needs.',
   question: 'What service are you looking for today?',
 };

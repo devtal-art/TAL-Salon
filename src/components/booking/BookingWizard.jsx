@@ -8,6 +8,7 @@ import OptionButton from './OptionButton';
 import ProgressBar from './ProgressBar';
 import ContactStep from './ContactStep';
 import ThankYou from './ThankYou';
+import WelcomeBanner from './WelcomeBanner';
 
 // Special step ids around the service-specific questions.
 const SERVICE = 'service';
@@ -142,14 +143,15 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
   } else if (current === SERVICE) {
     body = (
       <div key={SERVICE} className="animate-fade-up">
-        <div className="rounded-2xl rounded-tl-sm bg-rose/40 px-4 py-3.5 sm:px-5 sm:py-4">
-          <p className="text-body font-medium text-ink">{welcomeMessage.greeting}</p>
-          <p className="mt-1 text-body-sm text-mocha">{welcomeMessage.text}</p>
-        </div>
-        <h2 ref={headingRef} tabIndex={-1} className="mt-6 text-question text-ink outline-none sm:mt-8">
+        <WelcomeBanner greeting={welcomeMessage.greeting} text={welcomeMessage.text} />
+        <h2 ref={headingRef} tabIndex={-1} className="mt-7 text-center text-question text-ink outline-none sm:mt-9">
           {welcomeMessage.question}
         </h2>
-        <div role="radiogroup" aria-label={welcomeMessage.question} className="mt-5 grid gap-2.5 sm:mt-6 sm:gap-3 md:grid-cols-2">
+        <span
+          aria-hidden="true"
+          className="mx-auto mt-3 block h-0.5 w-24 rounded-full bg-linear-to-r from-gold/0 via-gold to-gold/0 sm:w-32"
+        />
+        <div role="radiogroup" aria-label={welcomeMessage.question} className="mt-6 grid gap-3 sm:mt-8 sm:gap-4 md:grid-cols-2 lg:max-xl:grid-cols-1">
           {services.map((s) => (
             <OptionButton
               key={s.id}
@@ -185,7 +187,7 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
   }
 
   return (
-    <div ref={cardRef} className="scroll-mt-4 rounded-3xl border border-gold/40 bg-white p-4 shadow-xl shadow-ink/5 min-[400px]:p-5 sm:rounded-[2rem] sm:p-8 lg:p-10">
+    <div ref={cardRef} className="scroll-mt-4 rounded-3xl border border-gold/25 bg-[#fffdf9] p-4 shadow-xl shadow-ink/5 min-[400px]:p-5 sm:rounded-[2rem] sm:p-8 lg:p-10">
       {current !== DONE && (
         <div className="mb-6 flex items-end gap-3 sm:mb-8 sm:gap-6">
           <div className="flex-1">
