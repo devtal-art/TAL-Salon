@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { HiOutlineClock, HiOutlinePhone, HiOutlineSparkles } from 'react-icons/hi';
 import BookingWizard from '../components/booking/BookingWizard';
 import { bookingFlows } from '../data/bookingFlow';
 import { getService } from '../data/services';
-import { getStepImage } from '../data/stepImages';
+import { getStepPhoto, pickBookingPhotos } from '../data/photos';
 import SilkWaves from '../components/decor/SilkWaves';
 
 const reassurance = [
@@ -20,12 +20,33 @@ export default function BookPage() {
   const initialServiceId = requested && bookingFlows[requested] ? requested : null;
 
   // Where the client is in the form – decides the photo and title beside it.
-  const [{ serviceId, stepId }, setPosition] = useState(() => ({
+  const [{ serviceId, stepId, picks, move }, setPosition] = useState(() => ({
     serviceId: initialServiceId,
     stepId: initialServiceId ? bookingFlows[initialServiceId].start : 'service',
+    picks: pickBookingPhotos(),
+    move: 0,
   }));
+  const handlePositionChange = useCallback(
+    (position) =>
+      setPosition((prev) => {
+        if (prev.serviceId === position.serviceId && prev.stepId === position.stepId) return prev;
+        return {
+          ...position,
+          // "Make Another Enquiry" starts again with new random photos.
+          picks: prev.stepId === 'done' ? pickBookingPhotos() : prev.picks,
+          move: prev.move + 1, // going forwards or back always shows a new photo
+        };
+      }),
+    [],
+  );
   const service = serviceId ? getService(serviceId) : null;
-  const photo = getStepImage(serviceId, stepId) ?? service?.image;
+  const photo = getStepPhoto(picks, serviceId, stepId, move);
+
+  // Load the next photo early, so it appears at once on Next or Back.
+  const nextPhoto = getStepPhoto(picks, serviceId, stepId, move + 1);
+  useEffect(() => {
+    new Image().src = nextPhoto.src;
+  }, [nextPhoto.src]);
 
   return (
     <section className="relative isolate overflow-hidden flex min-h-(--frame-h) flex-col bg-linear-to-br from-[#f8e9da] via-cream to-[#f6e6d4] py-4 sm:justify-center sm:py-8 lg:py-6">
@@ -39,11 +60,12 @@ export default function BookPage() {
           <div className="flex h-full flex-col overflow-hidden rounded-[2rem] bg-ink">
             <div className="relative min-h-40 flex-1">
             <img
-              key={photo}
-              src={photo}
+              key={photo.src}
+              src={photo.src}
               alt=""
               loading="lazy" // hidden below lg, so phones never download it
               className="animate-fade-up absolute inset-0 h-full w-full object-cover"
+              style={{ objectPosition: photo.focus }}
             />
             </div>
             <div className="p-6 xl:p-8">
@@ -68,7 +90,7 @@ export default function BookPage() {
           <BookingWizard
             key={initialServiceId ?? 'none'}
             initialServiceId={initialServiceId}
-            onPositionChange={setPosition}
+            onPositionChange={handlePositionChange}
             photo={photo}
           />
         </div>

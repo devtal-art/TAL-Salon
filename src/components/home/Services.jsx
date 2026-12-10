@@ -20,10 +20,11 @@ export default function Services() {
             <li key={service.id} className="group relative flex flex-col overflow-hidden rounded-3xl bg-rose/45 ring-1 ring-rose transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-gold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold">
               <div className="aspect-[16/10] overflow-hidden frame:aspect-auto frame:h-[clamp(6rem,calc(100svh-38.5rem),24rem)]">
                 <img
-                  src={service.image}
+                  src={service.photo.src}
                   alt={service.imageAlt}
                   loading="lazy"
-                  className="h-full w-full object-cover object-[50%_35%] transition-transform duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  style={{ objectPosition: service.photo.focus }}
                 />
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6 frame:px-4 frame:py-5 xl:frame:px-5">

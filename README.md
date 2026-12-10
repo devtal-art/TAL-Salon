@@ -35,8 +35,8 @@ Other commands:
 | -------------------------------------------- | ----------------------------- |
 | Booking questions, answers, IF / ELSE logic  | `src/data/bookingFlow.js`     |
 | Welcome and thank-you messages               | `src/data/bookingFlow.js`     |
-| Service names, descriptions, photos          | `src/data/services.js`        |
-| Photo for each booking step                  | `src/data/stepImages.js`      |
+| Service names, descriptions                  | `src/data/services.js`        |
+| Photos (booking form and home page)           | `src/data/photos.js`          |
 | Phone, email, address, hours, social links   | `src/config/site.js`          |
 | Google Sheet tabs, column headers, alert email | `apps-script/Code.gs`        |
 | Brand colours and fonts                      | `src/index.css` (`@theme`)    |

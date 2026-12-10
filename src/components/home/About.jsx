@@ -1,10 +1,12 @@
 import { HiOutlineSparkles, HiOutlineHeart, HiOutlineChatAlt2 } from 'react-icons/hi';
-import brideImg from '../../assets/images/about-bride.webp';
-import paletteImg from '../../assets/images/about-palette.webp';
+import { getPhoto } from '../../data/photos';
 import SectionHeading from '../SectionHeading';
 import ButtonLink from '../ButtonLink';
 import SilkWaves from '../decor/SilkWaves';
 import LotusWatermark from '../decor/LotusWatermark';
+
+const mainPhoto = getPhoto('bridal/2');
+const smallPhoto = getPhoto('nails/1');
 
 const points = [
   { icon: HiOutlineSparkles, title: 'Tailored to you', text: 'Every look and treatment is planned around your style, skin and occasion.' },
@@ -27,17 +29,19 @@ export default function About() {
               aria-hidden="true"
             />
             <img
-              src={brideImg}
-              alt="Smiling woman in festive makeup, jewellery and mehndi"
+              src={mainPhoto.src}
+              alt="Bride with soft makeup, gold jewellery and mehndi"
               loading="lazy"
               className="relative aspect-[4/5] w-full rounded-[2rem] object-cover shadow-xl frame:aspect-auto frame:h-[clamp(22rem,68svh,40rem)]"
+              style={{ objectPosition: mainPhoto.focus }}
             />
           </div>
           <img
-            src={paletteImg}
-            alt="Colourful makeup palettes"
+            src={smallPhoto.src}
+            alt="French manicure in progress"
             loading="lazy"
             className="absolute -bottom-8 right-0 aspect-square w-[42%] max-w-56 rounded-2xl frame:-bottom-5 frame:max-w-48 border-4 border-cream object-cover shadow-xl"
+            style={{ objectPosition: smallPhoto.focus }}
           />
         </div>
 

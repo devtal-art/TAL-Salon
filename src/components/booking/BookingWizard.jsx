@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { HiArrowLeft, HiArrowRight } from 'react-icons/hi';
 import { bookingFlows, welcomeMessage } from '../../data/bookingFlow';
-import { getStripFocus } from '../../data/stepImages';
 import { getService, services } from '../../data/services';
 import { countRemainingSteps, formatAnswer, getNextStepId, getStep, normaliseOption } from '../../lib/flowEngine';
 import { EnquiryError, submitEnquiry } from '../../lib/submitEnquiry';
@@ -176,7 +175,7 @@ export default function BookingWizard({ initialServiceId = null, onPositionChang
             <OptionButton
               key={s.id}
               label={s.name}
-              image={s.image}
+              photo={s.photo}
               selected={s.id === serviceId}
               onSelect={() => chooseService(s.id)}
             />
@@ -253,14 +252,14 @@ export default function BookingWizard({ initialServiceId = null, onPositionChang
       {/* Phones & tablets: a slim photo strip for this step (computers show the
           photo beside the form; the welcome step has its own thumbnails). */}
       {photo && current !== SERVICE && (
-        <div className="-mx-4 -mt-4 mb-5 h-24 shrink-0 [@media(min-height:700px)]:h-36 overflow-hidden bg-ink min-[400px]:-mx-5 min-[400px]:-mt-5 sm:-mx-8 sm:-mt-8 sm:mb-7 sm:h-44! lg:hidden [@media(max-height:560px)]:hidden">
+        <div className="-mx-4 -mt-4 mb-5 h-24 shrink-0 [@media(min-height:700px)]:h-36 overflow-hidden bg-ink min-[400px]:-mx-5 min-[400px]:-mt-5 sm:-mx-8 sm:-mt-8 sm:mb-7 [@media(min-height:800px)]:h-44 sm:h-64! lg:hidden [@media(max-height:560px)]:hidden">
           <img
-            key={photo}
-            src={photo}
+            key={photo.src}
+            src={photo.src}
             alt=""
             loading="lazy"
             className="animate-fade-up h-full w-full object-cover"
-            style={{ objectPosition: getStripFocus(photo) }}
+            style={{ objectPosition: photo.focus }}
           />
         </div>
       )}

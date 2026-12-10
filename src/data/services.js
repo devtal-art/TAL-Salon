@@ -1,7 +1,4 @@
-import bridalImg from '../assets/images/booking/bridal-makeup.webp';
-import hairImg from '../assets/images/booking/hair-length.webp';
-import nailsImg from '../assets/images/booking/nails-style.webp';
-import skinImg from '../assets/images/booking/skin-service.webp';
+import { getPhoto } from './photos';
 
 // The four services offered. `id` must match a key in bookingFlows (bookingFlow.js);
 // it is also used in booking links, e.g. /book?service=hair
@@ -12,8 +9,8 @@ export const services = [
     description:
       'Bridal, engagement, wedding-guest and party looks – makeup only, with hairstyling, or a complete bridal package. At our salon, your venue or your home.',
     highlights: ['Bridal Makeup', 'Engagement Makeup', 'Party Makeup', 'Complete Bridal Package'],
-    image: bridalImg,
-    imageAlt: 'Smiling bride with glowing makeup and gold jewellery',
+    photo: getPhoto('bridal/4'),
+    imageAlt: 'Bride in red with glowing makeup and gold jewellery',
   },
   {
     id: 'hair',
@@ -21,8 +18,8 @@ export const services = [
     description:
       'Cuts, colour and care for every hair length – from everyday styling to hair spa, treatments and styling for your special events.',
     highlights: ['Haircut & Styling', 'Hair Colouring', 'Hair Spa', 'Event Styling'],
-    image: hairImg,
-    imageAlt: 'Hairdresser styling long hair into soft curls',
+    photo: getPhoto('hair/1'),
+    imageAlt: 'Relaxing hair wash at the salon basin',
   },
   {
     id: 'nails',
@@ -30,8 +27,8 @@ export const services = [
     description:
       'Manicures, pedicures, extensions and nail art – simple and classic, French, minimal or glamorous party nails.',
     highlights: ['Manicure', 'Pedicure', 'Nail Art', 'Nail Extensions'],
-    image: nailsImg,
-    imageAlt: 'Colourful polka-dot nail art',
+    photo: getPhoto('nails/6'),
+    imageAlt: 'Pink nail art with hearts and butterflies',
   },
   {
     id: 'skin',
@@ -39,8 +36,8 @@ export const services = [
     description:
       'Facials, skincare and rejuvenation treatments tailored to your skin – for dullness, uneven tone, acne, dryness or fine lines.',
     highlights: ['Facial Treatments', 'Skincare', 'Skin Rejuvenation', 'Aesthetic Treatments'],
-    image: skinImg,
-    imageAlt: 'Client enjoying a facial treatment',
+    photo: getPhoto('skin/2'),
+    imageAlt: 'Client enjoying a face mask treatment',
   },
 ];
 

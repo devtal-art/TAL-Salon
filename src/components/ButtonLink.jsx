@@ -11,9 +11,9 @@ const variants = {
   outlineLight: 'border border-cream/60 text-cream hover:border-gold hover:text-gold',
 };
 
-export default function ButtonLink({ to, variant = 'primary', className = '', children, ...rest }) {
+export default function ButtonLink({ to, variant = 'primary', className = '', children }) {
   return (
-    <Link to={to} className={`${base} ${variants[variant]} ${className}`} {...rest}>
+    <Link to={to} className={`${base} ${variants[variant]} ${className}`}>
       {children}
     </Link>
   );

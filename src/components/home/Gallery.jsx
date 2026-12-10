@@ -1,21 +1,16 @@
-import celebration from '../../assets/images/gallery-celebration.webp';
-import hair from '../../assets/images/gallery-hair.webp';
-import skin from '../../assets/images/booking/skin-time.webp';
-import nails from '../../assets/images/booking/nails-time.webp';
-import bridal from '../../assets/images/booking/bridal-makeup.webp';
-import skincare from '../../assets/images/gallery-skincare.webp';
+import { getPhoto } from '../../data/photos';
 import SectionHeading from '../SectionHeading';
 import SilkWaves from '../decor/SilkWaves';
 
-// On desktop: a 4 × 2 grid – the celebration photo spans 2 columns, hair spans 2 rows,
+// On desktop: a 4 × 2 grid – the first photo spans 2 columns, the bride spans 2 rows,
 // the other four fill the remaining cells exactly.
 const photos = [
-  { src: celebration, alt: 'Bride and friends celebrating in festive yellow', className: 'md:col-span-2' },
-  { src: hair, alt: 'Hair styling in a bright pink salon', className: 'md:row-span-2', focus: 'object-[65%_60%]' },
-  { src: skin, alt: 'Fresh, glowing skin', className: '', focus: 'object-[50%_40%]' },
-  { src: nails, alt: 'Heart nail art', className: '', focus: 'object-bottom' },
-  { src: bridal, alt: 'Bridal makeup with gold jewellery', className: '', focus: 'object-top' },
-  { src: skincare, alt: 'Skincare with rose petals', className: '' },
+  { ...getPhoto('hair/3'), alt: 'Hair treatment being brushed onto long hair', className: 'md:col-span-2' },
+  { ...getPhoto('bridal/6'), alt: 'Bridal makeup with smoky eyes and gold jewellery', className: 'md:row-span-2' },
+  { ...getPhoto('skin/3'), alt: 'Facial treatment for glowing skin', className: '' },
+  { ...getPhoto('nails/7'), alt: 'Jewelled peacock nail art', className: '' },
+  { ...getPhoto('bridal/1'), alt: 'Makeup artist applying eyeliner', className: '' },
+  { ...getPhoto('hair/5'), alt: 'Long bridal curls with flowers', className: '' },
 ];
 
 export default function Gallery() {
@@ -31,7 +26,8 @@ export default function Gallery() {
                 src={p.src}
                 alt={p.alt}
                 loading="lazy"
-                className={`h-full w-full object-cover transition-transform duration-500 hover:scale-105 ${p.focus ?? ''}`}
+                className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                style={{ objectPosition: p.focus }}
               />
             </li>
           ))}
