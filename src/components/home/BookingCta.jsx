@@ -1,16 +1,26 @@
+import { HiArrowRight } from 'react-icons/hi';
 import ButtonLink from '../ButtonLink';
+import LotusWatermark from '../decor/LotusWatermark';
+
+// On computers this banner and the footer together fill one screen, so the
+// "Contact" link shows both completely (23.6rem = the footer's height).
+const lotus =
+  'pointer-events-none absolute -bottom-10 -z-10 w-[18rem] opacity-20 sm:w-[26rem] sm:opacity-30';
 
 export default function BookingCta() {
   return (
-    <section className="px-4 py-16 sm:px-8 sm:py-24">
-      <div className="mx-auto max-w-5xl rounded-3xl border border-gold/50 bg-ink px-5 py-12 text-center sm:rounded-[2rem] sm:px-16 sm:py-16">
-        <span className="text-2xl text-gold" aria-hidden="true">✦</span>
-        <h2 className="mt-4 text-h2 text-cream">Ready for your next appointment?</h2>
-        <p className="mx-auto mt-4 max-w-xl text-lead text-cream/75">
+    <section className="px-4 py-12 sm:px-8 sm:py-16 frame:flex frame:min-h-[calc(var(--frame-h)-23.6rem)] frame:flex-col frame:justify-center frame:py-6">
+      <div className="relative isolate mx-auto w-full max-w-[76rem] overflow-hidden rounded-3xl border border-gold/40 bg-ink px-5 py-10 text-center sm:rounded-[2rem] sm:px-10 sm:py-12 frame:py-[clamp(1.75rem,4.5svh,3.5rem)]">
+        {/* A matching pair of lotuses, one in each bottom corner. */}
+        <LotusWatermark tone="dark" className={`${lotus} -left-32 rotate-[18deg] sm:-left-40`} />
+        <LotusWatermark tone="dark" className={`${lotus} -right-32 -rotate-[18deg] sm:-right-40`} />
+        <h2 className="text-h2 text-cream">Ready for your next appointment?</h2>
+        <p className="mx-auto mt-3 max-w-[54rem] text-lead text-balance text-cream/90">
           Tell us what you are looking for and our team will contact you shortly with the details.
         </p>
-        <ButtonLink to="/book" variant="gold" className="mt-8">
+        <ButtonLink to="/book" variant="gold" className="group mt-6 min-h-14 gap-3 px-9 text-base">
           Start Booking
+          <HiArrowRight className="text-xl transition-transform group-hover:translate-x-1" aria-hidden="true" />
         </ButtonLink>
       </div>
     </section>

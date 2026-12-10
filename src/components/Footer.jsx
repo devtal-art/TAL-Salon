@@ -5,6 +5,8 @@ import { site } from '../config/site';
 import { services } from '../data/services';
 import { navLinks } from './Header';
 import Logo from './Logo';
+import SilkWaves from './decor/SilkWaves';
+import LotusWatermark from './decor/LotusWatermark';
 
 export default function Footer() {
   const { phone, email, address, hours } = site.contact;
@@ -22,9 +24,12 @@ export default function Footer() {
   ].filter(Boolean);
 
   return (
-    <footer id="contact" className="bg-ink text-cream/80">
+    <footer id="contact" className="relative isolate overflow-hidden bg-ink text-cream/90">
+      {/* Gold silk waves and lotus, same motifs as the rest of the site. */}
+      <SilkWaves tone="dark" corner="top-right" className="pointer-events-none absolute top-0 right-0 -z-10 h-[24rem] w-[24rem] blur-[0.5px] sm:h-[30rem] sm:w-[30rem]" />
+      <LotusWatermark tone="dark" className="pointer-events-none absolute -bottom-20 -left-40 -z-10 w-[20rem] rotate-[18deg] opacity-[0.12] blur-[0.5px] sm:-left-32 sm:w-[26rem] sm:opacity-[0.14]" />
       {/* Phones & tablets: brand and contact take full rows, the two link lists sit side by side. */}
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 sm:px-8 sm:py-16 lg:grid-cols-4 lg:gap-12">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 sm:px-8 sm:py-16 lg:grid-cols-4 lg:gap-12 frame:py-9">
         <div className="col-span-2 lg:col-span-1">
           <Logo className="w-44" />
           <p className="mt-5 max-w-xs text-body-sm">
@@ -54,7 +59,7 @@ export default function Footer() {
           <ul className="mt-3 text-body-sm">
             {navLinks.map((link) => (
               <li key={link.to}>
-                <Link to={link.to} className="inline-flex min-h-10 items-center hover:text-gold">
+                <Link to={link.to} className="inline-flex min-h-10 items-center hover:text-gold frame:min-h-9">
                   {link.label}
                 </Link>
               </li>
@@ -67,7 +72,7 @@ export default function Footer() {
           <ul className="mt-3 text-body-sm">
             {services.map((s) => (
               <li key={s.id}>
-                <Link to={`/book?service=${s.id}`} className="inline-flex min-h-10 items-center hover:text-gold">
+                <Link to={`/book?service=${s.id}`} className="inline-flex min-h-10 items-center hover:text-gold frame:min-h-9">
                   {s.name}
                 </Link>
               </li>
@@ -106,7 +111,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-cream/10">
-        <p className="mx-auto max-w-7xl px-4 py-6 text-center text-caption text-cream/60 sm:px-8">
+        <p className="mx-auto max-w-7xl px-4 py-6 text-center text-caption frame:py-4 text-cream/80 sm:px-8">
           © {new Date().getFullYear()} {site.name}. All rights reserved.
         </p>
       </div>

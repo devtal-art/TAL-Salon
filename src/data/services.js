@@ -1,7 +1,7 @@
-import bridalImg from '../assets/images/bridal.webp';
-import hairImg from '../assets/images/hair.webp';
-import nailsImg from '../assets/images/nails.webp';
-import skinImg from '../assets/images/skin.webp';
+import bridalImg from '../assets/images/booking/bridal-makeup.webp';
+import hairImg from '../assets/images/booking/hair-length.webp';
+import nailsImg from '../assets/images/booking/nails-style.webp';
+import skinImg from '../assets/images/booking/skin-service.webp';
 
 // The four services offered. `id` must match a key in bookingFlows (bookingFlow.js);
 // it is also used in booking links, e.g. /book?service=hair
@@ -13,7 +13,7 @@ export const services = [
       'Bridal, engagement, wedding-guest and party looks – makeup only, with hairstyling, or a complete bridal package. At our salon, your venue or your home.',
     highlights: ['Bridal Makeup', 'Engagement Makeup', 'Party Makeup', 'Complete Bridal Package'],
     image: bridalImg,
-    imageAlt: 'Bride with mehndi-decorated hands and manicured nails',
+    imageAlt: 'Smiling bride with glowing makeup and gold jewellery',
   },
   {
     id: 'hair',
@@ -22,7 +22,7 @@ export const services = [
       'Cuts, colour and care for every hair length – from everyday styling to hair spa, treatments and styling for your special events.',
     highlights: ['Haircut & Styling', 'Hair Colouring', 'Hair Spa', 'Event Styling'],
     image: hairImg,
-    imageAlt: 'Hairdresser applying a treatment to a smiling client’s hair',
+    imageAlt: 'Hairdresser styling long hair into soft curls',
   },
   {
     id: 'nails',
@@ -31,7 +31,7 @@ export const services = [
       'Manicures, pedicures, extensions and nail art – simple and classic, French, minimal or glamorous party nails.',
     highlights: ['Manicure', 'Pedicure', 'Nail Art', 'Nail Extensions'],
     image: nailsImg,
-    imageAlt: 'Nail technician shaping a client’s nails with an electric file',
+    imageAlt: 'Colourful polka-dot nail art',
   },
   {
     id: 'skin',
@@ -40,7 +40,7 @@ export const services = [
       'Facials, skincare and rejuvenation treatments tailored to your skin – for dullness, uneven tone, acne, dryness or fine lines.',
     highlights: ['Facial Treatments', 'Skincare', 'Skin Rejuvenation', 'Aesthetic Treatments'],
     image: skinImg,
-    imageAlt: 'Client relaxing during a facial mask treatment',
+    imageAlt: 'Client enjoying a facial treatment',
   },
 ];
 

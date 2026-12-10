@@ -4,7 +4,7 @@ import { HiOutlinePencil } from 'react-icons/hi';
 const PHONE_DIGITS = /^\+?\d{7,15}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export function validateContact({ name, phone, email }) {
+function validateContact({ name, phone, email }) {
   const errors = {};
   if (name.trim().length < 2) errors.name = 'Please enter your name.';
   if (!PHONE_DIGITS.test(phone.replace(/[\s\-().]/g, ''))) errors.phone = 'Please enter a valid phone number.';
@@ -29,8 +29,8 @@ function Field({ id, label, optional, error, children }) {
 }
 
 const inputClass = (hasError) =>
-  `w-full scroll-mt-12 rounded-xl border bg-white px-4 py-3 text-base text-ink placeholder:text-mocha/50 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30 ${
-    hasError ? 'border-red-700' : 'border-rose'
+  `w-full scroll-mt-12 rounded-xl border bg-white px-4 py-3 text-base text-ink placeholder:text-mocha/80 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30 ${
+    hasError ? 'border-red-700' : 'border-mocha/60'
   }`;
 
 /**
@@ -73,15 +73,15 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
       </h2>
       <p className="mt-2 text-body text-mocha">Our team will contact you to confirm your appointment.</p>
 
-      <div className="mt-5 rounded-2xl border border-gold/40 bg-cream/70 px-4 py-3 sm:mt-6 sm:p-5">
+      <div className="mt-5 rounded-2xl border border-gold/40 bg-cream/70 px-4 py-3 sm:p-5 lg:mt-4 lg:py-3">
         <p className="text-eyebrow uppercase text-mocha">
           Your selection · <span className="whitespace-nowrap">{serviceName}</span>
         </p>
-        <dl className="mt-3 divide-y divide-rose/60">
+        <dl className="mt-2 divide-y divide-rose/60 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] lg:gap-x-4 lg:divide-y-0">
           {summary.map((item) => (
-            <div key={item.stepId} className="flex items-center justify-between gap-2 py-2 sm:gap-4 sm:py-2.5">
-              <div className="min-w-0">
-                <dt className="text-caption text-mocha">{item.question}</dt>
+            <div key={item.stepId} className="flex items-center justify-between gap-2 py-2 sm:gap-4 sm:py-2.5 lg:py-1">
+              <div className="min-w-0 flex-1">
+                <dt className="text-caption text-mocha lg:truncate" title={item.question}>{item.question}</dt>
                 <dd className="text-body-sm font-medium text-ink">{item.answer}</dd>
               </div>
               <button
@@ -91,14 +91,14 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
                 aria-label={`Change answer: ${item.question}`}
               >
                 <HiOutlinePencil className="text-base sm:text-sm" aria-hidden="true" />
-                <span className="hidden sm:inline">Change</span>
+                <span className="hidden sm:inline lg:hidden">Change</span>
               </button>
             </div>
           ))}
         </dl>
       </div>
 
-      <div className="mt-6 grid gap-5 sm:mt-8 md:grid-cols-2">
+      <div className="mt-6 grid gap-5 md:grid-cols-2 lg:mt-4 lg:gap-4">
         <Field id="contact-name" label="Full name" error={errors.name}>
           <input
             id="contact-name"
@@ -126,7 +126,7 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
             className={inputClass(errors.phone)}
           />
         </Field>
-        <div className="md:col-span-2">
+        <div className="md:col-span-2 lg:col-span-1">
           <Field id="contact-email" label="Email" optional error={errors.email}>
             <input
               id="contact-email"
@@ -141,11 +141,11 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
             />
           </Field>
         </div>
-        <div className="md:col-span-2">
+        <div className="md:col-span-2 lg:col-span-1">
           <Field id="contact-notes" label="Anything else we should know?" optional>
             <textarea
               id="contact-notes"
-              rows={3}
+              rows={2}
               maxLength={1000}
               value={contact.notes}
               onChange={update('notes')}
@@ -176,7 +176,7 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
       <button
         type="submit"
         disabled={sending}
-        className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-ink px-8 py-4 text-label text-cream transition-colors hover:bg-mocha disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+        className="mt-8 lg:mt-5 inline-flex w-full items-center justify-center rounded-full bg-ink px-8 py-4 text-label text-cream transition-colors hover:bg-mocha disabled:cursor-wait disabled:opacity-70 sm:w-auto"
       >
         {sending ? 'Sending…' : 'Send Enquiry'}
       </button>

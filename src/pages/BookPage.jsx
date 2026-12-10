@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { HiOutlineClock, HiOutlinePhone, HiOutlineSparkles } from 'react-icons/hi';
 import BookingWizard from '../components/booking/BookingWizard';
 import { bookingFlows } from '../data/bookingFlow';
 import { getService } from '../data/services';
-import defaultImg from '../assets/images/facial-massage.webp';
+import { getStepImage } from '../data/stepImages';
+import SilkWaves from '../components/decor/SilkWaves';
 
 const reassurance = [
   { icon: HiOutlineClock, text: 'Takes less than a minute' },
@@ -18,27 +19,39 @@ export default function BookPage() {
   const requested = params.get('service');
   const initialServiceId = requested && bookingFlows[requested] ? requested : null;
 
-  const [serviceId, setServiceId] = useState(initialServiceId);
-  const handleServiceChange = useCallback((id) => setServiceId(id), []);
+  // Where the client is in the form – decides the photo and title beside it.
+  const [{ serviceId, stepId }, setPosition] = useState(() => ({
+    serviceId: initialServiceId,
+    stepId: initialServiceId ? bookingFlows[initialServiceId].start : 'service',
+  }));
   const service = serviceId ? getService(serviceId) : null;
+  const photo = getStepImage(serviceId, stepId) ?? service?.image;
 
   return (
-    <section className="py-6 sm:py-12 lg:py-16 [@media(max-height:500px)]:py-4">
-      <div className="mx-auto grid max-w-7xl gap-10 px-3 min-[400px]:px-4 sm:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-14">
+    <section className="relative isolate overflow-hidden flex min-h-(--frame-h) flex-col bg-linear-to-br from-[#f8e9da] via-cream to-[#f6e6d4] py-4 sm:justify-center sm:py-8 lg:py-6">
+      {/* Silk-wave pattern drifting in from two corners. */}
+      <SilkWaves className="pointer-events-none absolute top-0 left-0 -z-10 h-[34rem] w-[34rem] sm:h-[44rem] sm:w-[44rem]" />
+      <SilkWaves corner="bottom-right" className="pointer-events-none absolute right-0 bottom-0 -z-10 h-[30rem] w-[30rem] opacity-80 sm:h-[40rem] sm:w-[40rem]" />
+      {/* Photo and form always share one height: the visible screen (up to 52rem),
+          or taller when a step needs more room. */}
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] px-3 min-[400px]:px-4 sm:px-8 lg:min-h-[min(calc(var(--frame-h)-3rem),52rem)] lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-6 xl:gap-8">
         <aside className="hidden lg:block">
-          <div className="sticky top-[calc(var(--header-h)+2rem)] overflow-hidden rounded-[2rem] bg-ink">
+          <div className="flex h-full flex-col overflow-hidden rounded-[2rem] bg-ink">
+            <div className="relative min-h-40 flex-1">
             <img
-              key={service?.id ?? 'default'}
-              src={service?.image ?? defaultImg}
+              key={photo}
+              src={photo}
               alt=""
-              className="animate-fade-up aspect-[4/5] max-h-[55vh] w-full object-cover opacity-80"
+              loading="lazy" // hidden below lg, so phones never download it
+              className="animate-fade-up absolute inset-0 h-full w-full object-cover"
             />
-            <div className="p-8">
+            </div>
+            <div className="p-6 xl:p-8">
               <p className="text-eyebrow uppercase text-gold">Book with TAL Salon</p>
               <p className="mt-3 font-display text-h3 font-medium text-balance text-cream">
                 {service ? service.name : 'Tell us what you need'}
               </p>
-              <ul className="mt-6 space-y-3 text-body-sm text-cream/80">
+              <ul className="mt-5 space-y-2.5 text-body-sm text-cream/90">
                 {reassurance.map(({ icon: Icon, text }) => (
                   <li key={text} className="flex items-center gap-3">
                     <Icon className="text-lg text-gold" aria-hidden="true" />
@@ -50,12 +63,13 @@ export default function BookPage() {
           </div>
         </aside>
 
-        <div>
+        <div className="mx-auto flex w-full max-w-3xl flex-col lg:max-w-none">
           <h1 className="sr-only">Book an appointment at TAL Salon</h1>
           <BookingWizard
             key={initialServiceId ?? 'none'}
             initialServiceId={initialServiceId}
-            onServiceChange={handleServiceChange}
+            onPositionChange={setPosition}
+            photo={photo}
           />
         </div>
       </div>

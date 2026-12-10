@@ -1,5 +1,7 @@
 import { HiOutlineCursorClick, HiOutlineClipboardList, HiOutlinePhone } from 'react-icons/hi';
 import SectionHeading from '../SectionHeading';
+import SilkWaves from '../decor/SilkWaves';
+import LotusWatermark from '../decor/LotusWatermark';
 
 const steps = [
   { icon: HiOutlineCursorClick, title: 'Choose your service', text: 'Bridal & makeup, hair, nails or skin & aesthetics.' },
@@ -9,15 +11,17 @@ const steps = [
 
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="py-16 sm:py-24 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+    <section id="how-it-works" className="relative isolate overflow-hidden section-frame">
+      <LotusWatermark className="pointer-events-none absolute -z-10 -top-6 -right-40 w-[24rem] -rotate-[18deg] opacity-50 sm:-right-36 sm:w-[32rem] sm:opacity-80" />
+      <SilkWaves corner="bottom-left" className="pointer-events-none absolute -z-10 bottom-0 left-0 h-[24rem] w-[24rem] sm:h-[34rem] sm:w-[34rem]" />
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
         <SectionHeading eyebrow="How It Works" title="Booking in three easy steps" />
         {/* Phones: compact rows (icon left, text right). 640px+: three centred columns. */}
         <ol className="mt-10 grid gap-4 sm:mt-14 sm:grid-cols-3 sm:gap-5 lg:gap-8">
           {steps.map(({ icon: Icon, title, text }, i) => (
             <li
               key={title}
-              className="relative flex items-start gap-4 rounded-3xl border border-gold/40 bg-white/60 p-5 sm:block sm:p-6 sm:text-center lg:p-8"
+              className="relative flex items-start gap-4 rounded-3xl border border-gold/40 bg-white/60 p-5 sm:block sm:p-6 sm:text-center lg:p-8 frame:py-[clamp(2rem,6svh,4.5rem)]"
             >
               <span className="absolute right-5 top-4 font-display text-3xl text-rose sm:right-6 sm:top-5 sm:text-4xl" aria-hidden="true">
                 0{i + 1}

@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { HiArrowLeft } from 'react-icons/hi';
+import { HiArrowLeft, HiArrowRight } from 'react-icons/hi';
 import { bookingFlows, welcomeMessage } from '../../data/bookingFlow';
+import { getStripFocus } from '../../data/stepImages';
 import { getService, services } from '../../data/services';
-import { countRemainingSteps, getNextStepId, getStep, normaliseOption } from '../../lib/flowEngine';
+import { countRemainingSteps, formatAnswer, getNextStepId, getStep, normaliseOption } from '../../lib/flowEngine';
 import { EnquiryError, submitEnquiry } from '../../lib/submitEnquiry';
 import OptionButton from './OptionButton';
 import ProgressBar from './ProgressBar';
 import ContactStep from './ContactStep';
 import ThankYou from './ThankYou';
 import WelcomeBanner from './WelcomeBanner';
+import LotusWatermark from '../decor/LotusWatermark';
 
 // Special step ids around the service-specific questions.
 const SERVICE = 'service';
@@ -25,7 +27,7 @@ const startPath = (serviceId) => (serviceId ? [SERVICE, bookingFlows[serviceId].
  * the step on screen. Going back pops it, answering pushes the next step
  * (decided by the IF / ELSE rules in bookingFlow.js).
  */
-export default function BookingWizard({ initialServiceId = null, onServiceChange }) {
+export default function BookingWizard({ initialServiceId = null, onPositionChange, photo }) {
   const [serviceId, setServiceId] = useState(initialServiceId);
   const [path, setPath] = useState(() => startPath(initialServiceId));
   const [answers, setAnswers] = useState({});
@@ -38,8 +40,8 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
   const service = serviceId ? getService(serviceId) : null;
 
   useEffect(() => {
-    onServiceChange?.(serviceId);
-  }, [serviceId, onServiceChange]);
+    onPositionChange?.({ serviceId, stepId: current });
+  }, [serviceId, current, onPositionChange]);
 
   // Move keyboard / screen-reader focus to the new question, and bring the
   // card into view (important on phones after tapping an option far down).
@@ -70,6 +72,24 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
     setPath((prev) => [...prev, next ?? DETAILS]);
   };
 
+  // "Select all that apply" steps: tapping toggles an answer (kept in the same
+  // order as the options); Continue moves on.
+  const toggle = (stepId, label) => {
+    setAnswers((prev) => {
+      const picked = Array.isArray(prev[stepId]) ? prev[stepId] : [];
+      const nextPicked = picked.includes(label) ? picked.filter((l) => l !== label) : [...picked, label];
+      const order = flow.steps[stepId].options.map((o) => normaliseOption(o).label);
+      const sorted = order.filter((l) => nextPicked.includes(l));
+      const { [stepId]: _removed, ...rest } = prev;
+      return sorted.length ? { ...rest, [stepId]: sorted } : rest;
+    });
+  };
+
+  const continueFrom = (stepId) => {
+    const next = getNextStepId(flow, stepId, answers[stepId]);
+    setPath((prev) => [...prev, next ?? DETAILS]);
+  };
+
   const goBack = () => setPath((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
 
   const editStep = (stepId) => setPath((prev) => prev.slice(0, prev.indexOf(stepId) + 1));
@@ -87,7 +107,7 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
   // the client later backed out of is ignored).
   const summary = path
     .filter((id) => flow?.steps[id] && answers[id])
-    .map((id) => ({ stepId: id, question: flow.steps[id].question, answer: answers[id] }));
+    .map((id) => ({ stepId: id, question: flow.steps[id].question, answer: formatAnswer(answers[id]) }));
 
   const submit = async () => {
     if (contact.company) {
@@ -144,14 +164,14 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
     body = (
       <div key={SERVICE} className="animate-fade-up">
         <WelcomeBanner greeting={welcomeMessage.greeting} text={welcomeMessage.text} />
-        <h2 ref={headingRef} tabIndex={-1} className="mt-7 text-center text-question text-ink outline-none sm:mt-9">
+        <h2 ref={headingRef} tabIndex={-1} className="mt-6 text-center text-question text-ink outline-none">
           {welcomeMessage.question}
         </h2>
         <span
           aria-hidden="true"
           className="mx-auto mt-3 block h-0.5 w-24 rounded-full bg-linear-to-r from-gold/0 via-gold to-gold/0 sm:w-32"
         />
-        <div role="radiogroup" aria-label={welcomeMessage.question} className="mt-6 grid gap-3 sm:mt-8 sm:gap-4 md:grid-cols-2 lg:max-xl:grid-cols-1">
+        <div role="radiogroup" aria-label={welcomeMessage.question} className="mt-6 grid gap-3 sm:gap-4 md:grid-cols-2 lg:max-xl:gap-2.5">
           {services.map((s) => (
             <OptionButton
               key={s.id}
@@ -166,30 +186,86 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
     );
   } else {
     const step = getStep(flow, current);
+    const picked = step.multiple ? (answers[current] ?? []) : [];
     body = (
       <div key={current} className="animate-fade-up">
         <p className="text-eyebrow uppercase text-mocha">{service.name}</p>
         <h2 ref={headingRef} tabIndex={-1} className="mt-2 text-question text-ink outline-none">
           {step.question}
         </h2>
-        <div role="radiogroup" aria-label={step.question} className="mt-5 grid gap-2.5 sm:mt-6 sm:gap-3 min-[560px]:grid-cols-2">
-          {step.options.map(normaliseOption).map((o) => (
-            <OptionButton
-              key={o.label}
-              label={o.label}
-              selected={answers[current] === o.label}
-              onSelect={() => answer(current, o.label)}
-            />
-          ))}
+        {step.multiple && (
+          <p id={`${current}-hint`} className="mt-2 text-body-sm text-mocha">
+            Select all that apply.
+          </p>
+        )}
+        <div
+          role={step.multiple ? 'group' : 'radiogroup'}
+          aria-label={step.question}
+          aria-describedby={step.multiple ? `${current}-hint` : undefined}
+          className="mt-5 grid gap-2.5 sm:mt-6 sm:gap-3 min-[560px]:grid-cols-2 min-[560px]:[&>:last-child:nth-child(odd)]:col-span-2"
+        >
+          {step.options.map(normaliseOption).map((o) =>
+            step.multiple ? (
+              <OptionButton
+                key={o.label}
+                multiple
+                label={o.label}
+                selected={picked.includes(o.label)}
+                onSelect={() => toggle(current, o.label)}
+              />
+            ) : (
+              <OptionButton
+                key={o.label}
+                label={o.label}
+                selected={answers[current] === o.label}
+                onSelect={() => answer(current, o.label)}
+              />
+            ),
+          )}
         </div>
+        {step.multiple && (
+          <div className="mt-6 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p aria-live="polite" className="text-center text-body-sm text-mocha sm:text-left">
+              {picked.length === 0
+                ? 'Choose at least one to continue.'
+                : `${picked.length} selected`}
+            </p>
+            <button
+              type="button"
+              onClick={() => continueFrom(current)}
+              disabled={picked.length === 0}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-8 py-3 text-label text-cream transition-colors hover:bg-mocha disabled:cursor-not-allowed disabled:bg-ink/10 disabled:text-ink/70"
+            >
+              Continue <HiArrowRight aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
     );
   }
 
   return (
-    <div ref={cardRef} className="scroll-mt-4 rounded-3xl border border-gold/25 bg-[#fffdf9] p-4 shadow-xl shadow-ink/5 min-[400px]:p-5 sm:rounded-[2rem] sm:p-8 lg:p-10">
+    <div ref={cardRef} className="relative isolate flex flex-1 scroll-mt-4 flex-col overflow-hidden rounded-3xl border border-gold/25 bg-[#fffdf9] p-4 shadow-xl shadow-ink/5 min-[400px]:p-5 sm:rounded-[2rem] sm:p-8">
+      {/* Soft lotus in the background (the welcome step has its own banner). */}
+      {current !== SERVICE && (
+        <LotusWatermark className="pointer-events-none absolute top-10 -right-36 -z-10 w-[22rem] -rotate-[18deg] opacity-40 sm:-right-40 sm:w-[34rem] sm:opacity-50 lg:top-1/2 lg:-translate-y-[60%]" />
+      )}
+      {/* Phones & tablets: a slim photo strip for this step (computers show the
+          photo beside the form; the welcome step has its own thumbnails). */}
+      {photo && current !== SERVICE && (
+        <div className="-mx-4 -mt-4 mb-5 h-24 shrink-0 [@media(min-height:700px)]:h-36 overflow-hidden bg-ink min-[400px]:-mx-5 min-[400px]:-mt-5 sm:-mx-8 sm:-mt-8 sm:mb-7 sm:h-44! lg:hidden [@media(max-height:560px)]:hidden">
+          <img
+            key={photo}
+            src={photo}
+            alt=""
+            loading="lazy"
+            className="animate-fade-up h-full w-full object-cover"
+            style={{ objectPosition: getStripFocus(photo) }}
+          />
+        </div>
+      )}
       {current !== DONE && (
-        <div className="mb-6 flex items-end gap-3 sm:mb-8 sm:gap-6">
+        <div className="mb-6 flex items-center gap-3 sm:gap-6">
           <div className="flex-1">
             <ProgressBar current={stepNumber} total={totalSteps} />
           </div>
@@ -197,14 +273,16 @@ export default function BookingWizard({ initialServiceId = null, onServiceChange
             <button
               type="button"
               onClick={goBack}
-              className="-mb-2 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-body-sm text-mocha hover:bg-rose/40 hover:text-ink"
+              aria-label="Go back to the previous question"
+              className="group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-gold bg-white px-4 text-label text-ink shadow-sm shadow-gold/20 transition-colors hover:border-ink hover:bg-ink hover:text-cream sm:px-5"
             >
-              <HiArrowLeft aria-hidden="true" /> Back
+              <HiArrowLeft aria-hidden="true" className="text-base transition-transform group-hover:-translate-x-0.5" />
+              Back
             </button>
           )}
         </div>
       )}
-      {body}
+      <div className="flex flex-1 flex-col justify-center">{body}</div>
     </div>
   );
 }

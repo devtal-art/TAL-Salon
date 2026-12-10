@@ -36,7 +36,7 @@ export default function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gold/20 bg-ink/95 backdrop-blur">
+    <header className="sticky top-0 z-50 bg-ink/95 shadow-[inset_0_-1px_0_rgb(198_163_106/0.2)] backdrop-blur">
       <div className="mx-auto flex h-(--header-h) max-w-7xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-8">
         <Link to="/#top" aria-label="TAL Salon home" className="flex h-11 shrink-0 items-center">
           <Logo className="w-24 sm:w-32 [@media(max-height:500px)]:w-24" />
@@ -48,7 +48,7 @@ export default function Header() {
               <li key={link.to}>
                 <Link
                   to={link.to}
-                  className="inline-flex min-h-10 items-center px-3 text-label font-normal whitespace-nowrap text-cream/85 transition-colors hover:text-gold"
+                  className="inline-flex min-h-10 items-center rounded-full px-3 text-label font-normal whitespace-nowrap text-cream/85 transition-colors hover:text-gold"
                 >
                   {link.label}
                 </Link>

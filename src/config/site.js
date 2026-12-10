@@ -2,7 +2,6 @@
 // Fill these in – anything left as an empty string is simply hidden.
 export const site = {
   name: 'TAL Salon',
-  tagline: 'Beauty Salon',
 
   contact: {
     phone: '', // e.g. '+91 98765 43210'

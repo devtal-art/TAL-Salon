@@ -36,6 +36,7 @@ Other commands:
 | Booking questions, answers, IF / ELSE logic  | `src/data/bookingFlow.js`     |
 | Welcome and thank-you messages               | `src/data/bookingFlow.js`     |
 | Service names, descriptions, photos          | `src/data/services.js`        |
+| Photo for each booking step                  | `src/data/stepImages.js`      |
 | Phone, email, address, hours, social links   | `src/config/site.js`          |
 | Google Sheet tabs, column headers, alert email | `apps-script/Code.gs`        |
 | Brand colours and fonts                      | `src/index.css` (`@theme`)    |
@@ -145,9 +146,9 @@ sizes like `text-sm` / `text-2xl`:
 | `text-lead`     | Poppins  | Intro paragraphs                       | 17 → 19px              |
 | `text-body`     | Poppins  | Body text, answers                     | 16px                   |
 | `text-body-sm`  | Poppins  | Card and supporting text               | 15px                   |
-| `text-caption`  | Poppins  | Tags, small notes                      | 13px                   |
-| `text-label`    | Poppins  | Buttons, navigation                    | 14px, medium           |
-| `text-eyebrow`  | Poppins  | Small spaced CAPITAL labels (+ `uppercase`) | 12px, medium      |
+| `text-caption`  | Poppins  | Tags, small notes                      | 14px                   |
+| `text-label`    | Poppins  | Buttons, navigation                    | 15px, medium           |
+| `text-eyebrow`  | Poppins  | Small spaced CAPITAL labels (+ `uppercase`) | 13px, medium      |
 
 Headings automatically balance their lines (no single word left alone on the
 last line).

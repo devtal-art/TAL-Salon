@@ -1,6 +1,17 @@
 @import "tailwindcss";
 
 /*
+  "Frame" layout: on computer screens each home section fills exactly the
+  visible area below the header, so menu links show a whole section at once.
+    frame:  computer-sized windows (1024px+ wide and not too short)
+    snug:   frame on a short laptop window – tighter spacing
+    tiny:   frame on a very short window – only the essentials
+*/
+@custom-variant frame (@media (min-width: 1024px) and (min-height: 600px));
+@custom-variant snug (@media (min-width: 1024px) and (min-height: 600px) and (max-height: 779px));
+@custom-variant tiny (@media (min-width: 1024px) and (min-height: 600px) and (max-height: 689px));
+
+/*
   TAL Salon brand palette
   ink   #211A19  primary – navigation, headings, footer, buttons
   gold  #C6A36A  icons, borders, highlights, decorative details
@@ -63,17 +74,17 @@
   --text-body-sm: 0.9375rem;
   --text-body-sm--line-height: 1.65;
 
-  --text-caption: 0.8125rem;
+  --text-caption: 0.875rem;
   --text-caption--line-height: 1.45;
 
-  --text-label: 0.875rem;
+  --text-label: 0.9375rem;
   --text-label--line-height: 1.4;
   --text-label--letter-spacing: 0.02em;
   --text-label--font-weight: 500;
 
-  --text-eyebrow: 0.75rem;
+  --text-eyebrow: 0.8125rem;
   --text-eyebrow--line-height: 1.4;
-  --text-eyebrow--letter-spacing: 0.25em;
+  --text-eyebrow--letter-spacing: 0.18em;
   --text-eyebrow--font-weight: 500;
 
   --animate-fade-up: fade-up 0.45s ease-out both;
@@ -91,6 +102,7 @@
   */
   :root {
     --header-h: 4rem; /* phones */
+    --frame-h: calc(100svh - var(--header-h)); /* visible area below the header */
   }
   @media (min-width: 640px) {
     :root { --header-h: 5rem; }
@@ -129,5 +141,20 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* One screen-sized section; grows if its content needs more room. */
+@utility section-frame {
+  padding-block: clamp(4rem, 10vw, 6rem);
+  @variant frame {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--frame-h);
+    padding-block: clamp(1.5rem, 4.5svh, 4rem);
+  }
+  @variant snug {
+    padding-block: 1.25rem;
   }
 }

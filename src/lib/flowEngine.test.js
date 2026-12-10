@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bookingFlows } from '../data/bookingFlow';
 import { services } from '../data/services';
-import { countRemainingSteps, getNextStepId, validateFlows } from './flowEngine';
+import { countRemainingSteps, formatAnswer, getNextStepId, validateFlows } from './flowEngine';
 
 describe('booking flows (real content)', () => {
   it('have no broken links, loops or unreachable questions', () => {
@@ -69,5 +69,21 @@ describe('if / else branching', () => {
     expect(problems).toMatch(/unknown step "missing"/);
     expect(problems).toMatch(/loop detected/);
     expect(problems).toMatch(/"orphan" can never be reached/);
+  });
+
+  it('multi-select steps always continue to their own next step', () => {
+    const multi = {
+      start: 'pick',
+      steps: {
+        pick: { question: 'Pick', multiple: true, options: ['A', 'B', 'C'], next: 'when' },
+        when: { question: 'When', options: ['Soon'], next: null },
+      },
+    };
+    expect(getNextStepId(multi, 'pick', ['A', 'C'])).toBe('when');
+    expect(countRemainingSteps(multi, 'pick', { pick: ['A', 'B'] })).toBe(2);
+    expect(formatAnswer(['A', 'C'])).toBe('A, C');
+    expect(formatAnswer('Soon')).toBe('Soon');
+    const bad = { x: { start: 'p', steps: { p: { question: 'P', multiple: true, options: [{ label: 'A', next: 'p' }], next: null } } } };
+    expect(validateFlows(bad).join(' ')).toMatch(/cannot have their own "next"/);
   });
 });

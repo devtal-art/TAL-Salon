@@ -11,9 +11,13 @@
 //   question : the text shown to the client
 //   options  : the answers they can pick
 //   next     : the id of the step that comes after it (null = last question)
+//   multiple : (optional) true = "select all that apply" – the client can pick
+//              several answers, then presses Continue. They are saved together
+//              in one Sheet cell, e.g. "Hair Colouring, Hair Spa".
 //
 // Extra branching (optional): an option can be written as an object with its
-// own `next`, which overrides the step's `next` – that is an IF inside a flow:
+// own `next`, which overrides the step's `next` – that is an IF inside a flow
+// (only on single-choice steps; a `multiple` step always goes to its own `next`):
 //
 //   options: [
 //     'At TAL Salon',
@@ -42,6 +46,7 @@ export const bookingFlows = {
     steps: {
       makeupType: {
         question: 'What type of makeup service are you looking for?',
+        multiple: true,
         options: ['Bridal Makeup', 'Engagement Makeup', 'Wedding Guest Makeup', 'Party Makeup'],
         next: 'eventDate',
       },
@@ -68,6 +73,7 @@ export const bookingFlows = {
     steps: {
       hairService: {
         question: 'What hair service are you interested in?',
+        multiple: true,
         options: [
           'Haircut & Styling',
           'Hair Colouring',
@@ -96,6 +102,7 @@ export const bookingFlows = {
     steps: {
       nailService: {
         question: 'Which nail service are you looking for?',
+        multiple: true,
         options: ['Manicure', 'Pedicure', 'Nail Art', 'Nail Extensions', 'Nail Enhancement', 'Nail Consultation'],
         next: 'nailStyle',
       },
@@ -124,6 +131,7 @@ export const bookingFlows = {
     steps: {
       skinService: {
         question: 'What type of skin service are you interested in?',
+        multiple: true,
         options: [
           'Facial Treatments',
           'Skincare',
@@ -135,6 +143,7 @@ export const bookingFlows = {
       },
       skinConcern: {
         question: 'What is your primary skin concern?',
+        multiple: true,
         options: [
           'Dullness',
           'Uneven Skin Tone',
