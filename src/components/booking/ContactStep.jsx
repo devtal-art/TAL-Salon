@@ -34,10 +34,10 @@ const inputClass = (hasError) =>
   }`;
 
 /**
- * Final step: shows a summary of the answers (each editable) and collects
- * the client's contact details.
+ * Final step: shows a summary of the answers (each editable, grouped by service)
+ * and collects the client's contact details.
  */
-export default function ContactStep({ serviceName, summary, contact, onChange, onEdit, onSubmit, status, errorMessage, headingRef }) {
+export default function ContactStep({ serviceName, serviceNames, summary, contact, onChange, onEdit, onEditServices, onSubmit, status, errorMessage, headingRef }) {
   const [errors, setErrors] = useState({});
   const [attempted, setAttempted] = useState(false);
 
@@ -66,19 +66,11 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
 
   const sending = status === 'sending';
 
-  return (
-    <form onSubmit={handleSubmit} noValidate className="animate-fade-up">
-      <h2 ref={headingRef} tabIndex={-1} className="text-question text-ink outline-none">
-        Almost done! How can we reach you?
-      </h2>
-      <p className="mt-2 text-body text-mocha">Our team will contact you to confirm your appointment.</p>
-
-      <div className="mt-5 rounded-2xl border border-gold/40 bg-cream/70 px-4 py-3 sm:p-5 lg:mt-4 lg:py-3">
-        <p className="text-eyebrow uppercase text-mocha">
-          Your selection · <span className="whitespace-nowrap">{serviceName}</span>
-        </p>
-        <dl className="mt-2 divide-y divide-rose/60 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] lg:gap-x-4 lg:divide-y-0">
-          {summary.map((item) => (
+  const groups = summary.map(({ title, items }) => (
+      <div key={title} className="mt-2">
+        {summary.length > 1 && <h3 className="text-body-sm font-medium text-ink">{title}</h3>}
+        <dl className="mt-1 divide-y divide-rose/60 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] lg:gap-x-4 lg:divide-y-0">
+          {items.map((item) => (
             <div key={item.stepId} className="flex items-center justify-between gap-2 py-2 sm:gap-4 sm:py-2.5 lg:py-1">
               <div className="min-w-0 flex-1">
                 <dt className="text-caption text-mocha lg:truncate" title={item.question}>{item.question}</dt>
@@ -96,6 +88,41 @@ export default function ContactStep({ serviceName, summary, contact, onChange, o
             </div>
           ))}
         </dl>
+      </div>
+    ));
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="animate-fade-up">
+      <h2 ref={headingRef} tabIndex={-1} className="text-question text-ink outline-none">
+        Almost done! How can we reach you?
+      </h2>
+      <p className="mt-2 text-body text-mocha">Our team will contact you to confirm your appointment.</p>
+
+      <div className="mt-5 rounded-2xl border border-gold/40 bg-cream/70 px-4 py-3 sm:p-5 lg:mt-4 lg:py-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p className="text-eyebrow uppercase text-mocha">
+            Your selection · <span className="sm:whitespace-nowrap">{serviceName}</span>
+          </p>
+          <button
+            type="button"
+            onClick={onEditServices}
+            className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-gold/60 bg-white px-3 text-caption text-mocha hover:border-ink hover:text-ink"
+          >
+            Change services
+          </button>
+        </div>
+        {summary.length > 1 ? (
+          // Several services: closed at first, so the contact fields are not pushed far down.
+          <>
+            <p className="mt-1 text-body-sm font-medium text-ink">{serviceNames.join(' · ')}</p>
+            <details className="mt-1">
+              <summary className="cursor-pointer py-2 text-body-sm text-mocha hover:text-ink">Review or change your answers</summary>
+              {groups}
+            </details>
+          </>
+        ) : (
+          groups
+        )}
       </div>
 
       <div className="mt-6 grid gap-5 md:grid-cols-2 lg:mt-4 lg:gap-4">

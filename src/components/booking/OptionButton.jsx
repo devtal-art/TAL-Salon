@@ -12,7 +12,7 @@ export default function OptionButton({ label, selected, onSelect, photo, multipl
       aria-checked={selected}
       onClick={onSelect}
       className={`group flex w-full items-center gap-3.5 rounded-2xl border text-left transition-all duration-200 sm:gap-4 ${
-        photo ? 'min-h-20 p-2.5 pr-4 sm:min-h-24 sm:p-3 sm:pr-5 lg:max-xl:min-h-20 lg:max-xl:pr-3' : 'min-h-14 px-4 py-3 sm:px-5 sm:py-4'
+        photo ? 'min-h-20 p-2.5 pr-4 sm:min-h-24 sm:p-3 sm:pr-5 lg:max-xl:min-h-20 lg:max-xl:pr-3 roomy:min-h-28 roomy:gap-4 roomy:p-4' : 'min-h-14 px-4 py-3 sm:px-5 sm:py-4 roomy:min-h-[4.5rem]'
       } ${
         selected
           ? 'border-gold/70 bg-ink text-cream shadow-lg shadow-ink/20'
@@ -23,7 +23,7 @@ export default function OptionButton({ label, selected, onSelect, photo, multipl
         <img
           src={photo.src}
           alt=""
-          className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-[4.25rem] sm:w-[4.25rem] lg:max-xl:h-14 lg:max-xl:w-14"
+          className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-[4.25rem] sm:w-[4.25rem] lg:max-xl:h-14 lg:max-xl:w-14 roomy:h-20 roomy:w-20"
           style={{ objectPosition: photo.focus }}
         />
       )}

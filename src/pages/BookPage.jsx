@@ -2,48 +2,57 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { HiOutlineClock, HiOutlinePhone, HiOutlineSparkles } from 'react-icons/hi';
 import BookingWizard from '../components/booking/BookingWizard';
-import { bookingFlows } from '../data/bookingFlow';
-import { getService } from '../data/services';
-import { getStepPhoto, pickBookingPhotos } from '../data/photos';
+import { clientTypes } from '../data/bookingFlow';
+import { services } from '../data/services';
+import { getStepPhoto, pickBookingPhotos, pickWelcomePhoto, rememberWelcomePhoto } from '../data/photos';
 import SilkWaves from '../components/decor/SilkWaves';
 
 const reassurance = [
-  { icon: HiOutlineClock, text: 'Takes less than a minute' },
+  { icon: HiOutlineClock, text: 'Takes only a minute or two' },
   { icon: HiOutlineSparkles, text: 'Tailored to your needs' },
   { icon: HiOutlinePhone, text: 'We call you back to confirm' },
 ];
 
 export default function BookPage() {
   const [params] = useSearchParams();
-  // /book?service=hair opens the form with that service already chosen.
+  // /book?for=men&service=hair opens the form with those already chosen (either can be left out).
+  const forWhom = params.get('for');
+  const initialClientId = clientTypes.some((c) => c.id === forWhom) ? forWhom : null;
   const requested = params.get('service');
-  const initialServiceId = requested && bookingFlows[requested] ? requested : null;
+  const initialServiceId = services.some((s) => s.id === requested) ? requested : null;
 
   // Where the client is in the form – decides the photo and title beside it.
-  const [{ serviceId, stepId, picks, move }, setPosition] = useState(() => ({
-    serviceId: initialServiceId,
-    stepId: initialServiceId ? bookingFlows[initialServiceId].start : 'service',
+  const [{ picks, move, ...position }, setPosition] = useState(() => ({
+    clientId: initialClientId, // 'women' or 'men', once chosen
+    serviceId: null, // the service the current question is about
+    stepId: initialClientId ? 'service' : 'who',
+    title: null,
     picks: pickBookingPhotos(),
     move: 0,
   }));
   const handlePositionChange = useCallback(
-    (position) =>
+    (next) =>
       setPosition((prev) => {
-        if (prev.serviceId === position.serviceId && prev.stepId === position.stepId) return prev;
+        if (Object.keys(next).every((key) => prev[key] === next[key])) return prev;
+        // "Make Another Enquiry" starts again with new random photos.
+        const picks = prev.stepId === 'done' ? pickBookingPhotos() : prev.picks;
         return {
-          ...position,
-          // "Make Another Enquiry" starts again with new random photos.
-          picks: prev.stepId === 'done' ? pickBookingPhotos() : prev.picks,
+          ...next,
+          // Coming back to the first page shows its other photo.
+          picks: next.stepId === 'who' ? { ...picks, welcome: pickWelcomePhoto() } : picks,
           move: prev.move + 1, // going forwards or back always shows a new photo
         };
       }),
     [],
   );
-  const service = serviceId ? getService(serviceId) : null;
-  const photo = getStepPhoto(picks, serviceId, stepId, move);
+  const photo = getStepPhoto(picks, position, move);
+
+  useEffect(() => {
+    if (position.stepId === 'who') rememberWelcomePhoto(photo.src);
+  }, [position.stepId, photo.src]);
 
   // Load the next photo early, so it appears at once on Next or Back.
-  const nextPhoto = getStepPhoto(picks, serviceId, stepId, move + 1);
+  const nextPhoto = getStepPhoto(picks, position, move + 1);
   useEffect(() => {
     new Image().src = nextPhoto.src;
   }, [nextPhoto.src]);
@@ -71,7 +80,7 @@ export default function BookPage() {
             <div className="p-6 xl:p-8">
               <p className="text-eyebrow uppercase text-gold">Book with TAL Salon</p>
               <p className="mt-3 font-display text-h3 font-medium text-balance text-cream">
-                {service ? service.name : 'Tell us what you need'}
+                {position.title ?? 'Tell us what you need'}
               </p>
               <ul className="mt-5 space-y-2.5 text-body-sm text-cream/90">
                 {reassurance.map(({ icon: Icon, text }) => (
@@ -88,7 +97,8 @@ export default function BookPage() {
         <div className="mx-auto flex w-full max-w-3xl flex-col lg:max-w-none">
           <h1 className="sr-only">Book an appointment at TAL Salon</h1>
           <BookingWizard
-            key={initialServiceId ?? 'none'}
+            key={`${initialClientId}/${initialServiceId}`}
+            initialClientId={initialClientId}
             initialServiceId={initialServiceId}
             onPositionChange={handlePositionChange}
             photo={photo}

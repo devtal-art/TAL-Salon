@@ -26,11 +26,11 @@ export default function Hero() {
           Welcome to TAL Salon
         </p>
         <h1 className="mt-5 max-w-3xl text-display text-cream sm:mt-6">
-          Beauty, crafted <em className="whitespace-nowrap text-gold">around you.</em>
+          Beauty &amp; grooming, crafted <em className="whitespace-nowrap text-gold">around you.</em>
         </h1>
         <p className="mt-5 max-w-xl text-lead text-cream/90 sm:mt-6">
-          Bridal &amp; makeup, hair, nails and skin &amp; aesthetics. Answer a few quick questions and our
-          team will get in touch to plan your appointment.
+          A unisex salon for women and men – from everyday haircuts to your wedding day. Choose one service or
+          several, and our team will get in touch to plan your visit.
         </p>
         <div className="mt-8 flex flex-col gap-3 min-[400px]:flex-row min-[400px]:flex-wrap sm:mt-10 sm:gap-4">
           <ButtonLink to="/book" variant="gold">
@@ -45,7 +45,7 @@ export default function Hero() {
           {services.map((s) => (
             <li key={s.id} className="flex items-center gap-2">
               <span className="text-gold" aria-hidden="true">✦</span>
-              {s.name}
+              {s.sharedName}
             </li>
           ))}
         </ul>

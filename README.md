@@ -1,8 +1,8 @@
 # TAL Salon – Website & Booking Form
 
 A one-page website for TAL Salon whose main job is to send visitors to a short,
-step-by-step booking form. The questions change depending on the service the
-client picks (IF / ELSE logic).
+step-by-step booking form. The questions change depending on who the
+appointment is for (women or men), the service and the answers (IF / ELSE logic).
 
 Built with React 19, Vite 7, Tailwind CSS v4 and React Router.
 
@@ -28,6 +28,7 @@ Other commands:
 - `/` – home page: hero, about, services, how it works, gallery, contact
 - `/book` – the booking form
 - `/book?service=bridal` (or `hair`, `nails`, `skin`) – the form with a service already chosen
+- `/book?for=men` (or `women`) – skips the "Who is this appointment for?" step; can be combined: `/book?for=men&service=hair`
 
 ## Where to change things
 
@@ -51,9 +52,11 @@ unreachable, and that `apps-script/Code.gs` has a column for every question.
 ## Booking form → Google Sheet
 
 Each enquiry is saved as one row in a Google Sheet, in the tab of the chosen
-service (Bridal & Makeup, Hair Services, Nail Services, Skin & Aesthetics),
-and an alert email is sent to the salon. The script is
-`apps-script/Code.gs`.
+service, and an alert email is sent to the salon. Women's services have light
+pink tabs and men's have light blue ones (`TAB_COLORS` in the script).
+IF the client books several services together, each chosen service's tab gets a
+row, the "Also booking" column names the other services, and one email lists
+them all. The script is `apps-script/Code.gs`.
 
 **One-time setup**
 
@@ -66,7 +69,8 @@ and an alert email is sent to the salon. The script is
    `NOTIFY_EMAIL` = the email address that should get the alerts.
 4. Back in the editor, choose `setupSheet` in the function list and press
    ▶ Run. Allow the permissions it asks for (Sheets and sending email). The
-   four tabs appear with their headers and a Status dropdown.
+   eight tabs (four for women, four for men) appear with their headers and a
+   Status dropdown.
 5. Deploy → New deployment → type **Web app** → Execute as: **Me**, Who has
    access: **Anyone** → Deploy. Copy the web app URL (ends in `/exec`).
    Opening it in a browser should say "TAL Salon booking endpoint is running".

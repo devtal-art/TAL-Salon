@@ -1,12 +1,13 @@
 import { HiOutlineCursorClick, HiOutlineClipboardList, HiOutlinePhone } from 'react-icons/hi';
+import ButtonLink from '../ButtonLink';
 import SectionHeading from '../SectionHeading';
 import SilkWaves from '../decor/SilkWaves';
 import LotusWatermark from '../decor/LotusWatermark';
 
 const steps = [
-  { icon: HiOutlineCursorClick, title: 'Choose your service', text: 'Bridal & makeup, hair, nails or skin & aesthetics.' },
-  { icon: HiOutlineClipboardList, title: 'Answer a few questions', text: 'Tap your answers – it takes less than a minute.' },
-  { icon: HiOutlinePhone, title: 'We contact you', text: 'Our team reviews your needs and gets back to you to confirm.' },
+  { icon: HiOutlineCursorClick, title: 'Choose your services', text: 'Women or men, one service or several – book them all together.' },
+  { icon: HiOutlineClipboardList, title: 'Answer a few questions', text: 'Only what we need for your services – it takes a minute or two.' },
+  { icon: HiOutlinePhone, title: 'We contact you', text: 'One call from our team to confirm everything you selected.' },
 ];
 
 export default function HowItWorks() {
@@ -36,6 +37,9 @@ export default function HowItWorks() {
             </li>
           ))}
         </ol>
+        <div className="mt-8 text-center sm:mt-10 snug:mt-6">
+          <ButtonLink to="/book">Start Booking</ButtonLink>
+        </div>
       </div>
     </section>
   );

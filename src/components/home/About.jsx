@@ -5,13 +5,13 @@ import ButtonLink from '../ButtonLink';
 import SilkWaves from '../decor/SilkWaves';
 import LotusWatermark from '../decor/LotusWatermark';
 
-const mainPhoto = getPhoto('bridal/2');
-const smallPhoto = getPhoto('nails/1');
+const mainPhoto = getPhoto('welcome/2');
+const smallPhoto = getPhoto('bridal/2');
 
 const points = [
   { icon: HiOutlineSparkles, title: 'Tailored to you', text: 'Every look and treatment is planned around your style, skin and occasion.' },
-  { icon: HiOutlineHeart, title: 'Care in every detail', text: 'From a quick manicure to a complete bridal package, we take the time to get it right.' },
-  { icon: HiOutlineChatAlt2, title: 'Easy to book', text: 'Tell us what you need in under a minute – we call you back to confirm.' },
+  { icon: HiOutlineHeart, title: 'Care in every detail', text: 'From a quick trim to a complete bridal or groom package, we take the time to get it right.' },
+  { icon: HiOutlineChatAlt2, title: 'Easy to book', text: 'Book one service or several together – we call you back to confirm.' },
 ];
 
 export default function About() {
@@ -30,7 +30,7 @@ export default function About() {
             />
             <img
               src={mainPhoto.src}
-              alt="Bride with soft makeup, gold jewellery and mehndi"
+              alt="Man and woman with freshly styled hair"
               loading="lazy"
               className="relative aspect-[4/5] w-full rounded-[2rem] object-cover shadow-xl frame:aspect-auto frame:h-[clamp(22rem,68svh,40rem)]"
               style={{ objectPosition: mainPhoto.focus }}
@@ -38,7 +38,7 @@ export default function About() {
           </div>
           <img
             src={smallPhoto.src}
-            alt="French manicure in progress"
+            alt="Bride with soft makeup, gold jewellery and mehndi"
             loading="lazy"
             className="absolute -bottom-8 right-0 aspect-square w-[42%] max-w-56 rounded-2xl frame:-bottom-5 frame:max-w-48 border-4 border-cream object-cover shadow-xl"
             style={{ objectPosition: smallPhoto.focus }}
@@ -50,7 +50,7 @@ export default function About() {
             align="left"
             eyebrow="About Us"
             title="Your beauty and grooming, in one place"
-            intro="TAL Salon brings bridal & makeup, hair, nail and skin & aesthetics services together under one roof. Whether you are preparing for your wedding day or simply treating yourself, our team is here to help you look and feel your best."
+            intro="TAL Salon is a unisex salon – bridal & groom, hair & beard, nail and skin services for women and men, under one roof. Whether you are preparing for your wedding day or simply treating yourself, our team is here to help you look and feel your best."
           />
           <ul className="mt-10 space-y-6 frame:mt-6 frame:space-y-4 snug:mt-4 snug:space-y-2.5">
             {points.map(({ icon: Icon, title, text }) => (

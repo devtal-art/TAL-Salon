@@ -1,4 +1,5 @@
 import { HiArrowRight } from 'react-icons/hi';
+import { clientTypes } from '../../data/bookingFlow';
 import ButtonLink from '../ButtonLink';
 import LotusWatermark from '../decor/LotusWatermark';
 
@@ -16,12 +17,16 @@ export default function BookingCta() {
         <LotusWatermark tone="dark" className={`${lotus} -right-32 -rotate-[18deg] sm:-right-40`} />
         <h2 className="text-h2 text-cream">Ready for your next appointment?</h2>
         <p className="mx-auto mt-3 max-w-[54rem] text-lead text-balance text-cream/90">
-          Tell us what you are looking for and our team will contact you shortly with the details.
+          One service or several – tell us what you need and our team will call you to confirm.
         </p>
-        <ButtonLink to="/book" variant="gold" className="group mt-6 min-h-14 gap-3 px-9 text-base">
-          Start Booking
-          <HiArrowRight className="text-xl transition-transform group-hover:translate-x-1" aria-hidden="true" />
-        </ButtonLink>
+        <div className="mt-6 flex flex-col justify-center gap-3 min-[480px]:flex-row sm:gap-4">
+          {clientTypes.map(({ id, label }) => (
+            <ButtonLink key={id} to={`/book?for=${id}`} variant="gold" className="group min-h-14 gap-3 px-8 text-base">
+              Book for {label}
+              <HiArrowRight className="text-xl transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </ButtonLink>
+          ))}
+        </div>
       </div>
     </section>
   );

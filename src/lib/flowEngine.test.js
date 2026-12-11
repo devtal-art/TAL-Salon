@@ -1,20 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { bookingFlows } from '../data/bookingFlow';
+import { bookingFlows, clientTypes, sharedVisit } from '../data/bookingFlow';
 import { services } from '../data/services';
-import { countRemainingSteps, formatAnswer, getNextStepId, validateFlows } from './flowEngine';
+import { combineFlows, countRemainingSteps, formatAnswer, getNextStepId, keepValidAnswers, normaliseOption, validateFlows } from './flowEngine';
 
 describe('booking flows (real content)', () => {
   it('have no broken links, loops or unreachable questions', () => {
-    expect(validateFlows(bookingFlows)).toEqual([]);
+    for (const flows of Object.values(bookingFlows)) expect(validateFlows(flows)).toEqual([]);
   });
 
   it('exist for every service shown on the home page, and vice versa', () => {
-    expect(Object.keys(bookingFlows).sort()).toEqual(services.map((s) => s.id).sort());
+    expect(Object.keys(bookingFlows)).toEqual(clientTypes.map((c) => c.id));
+    for (const flows of Object.values(bookingFlows)) {
+      expect(Object.keys(flows).sort()).toEqual(services.map((s) => s.id).sort());
+    }
   });
 
-  it('follow the question order from the flow diagrams', () => {
+  it('keep the original question order for women', () => {
     const path = (id) => {
-      const flow = bookingFlows[id];
+      const flow = bookingFlows.women[id];
       const ids = [];
       for (let s = flow.start; s; s = getNextStepId(flow, s, flow.steps[s].options[0])) ids.push(s);
       return ids;
@@ -23,6 +26,124 @@ describe('booking flows (real content)', () => {
     expect(path('hair')).toEqual(['hairService', 'hairLength', 'bookingTime']);
     expect(path('nails')).toEqual(['nailService', 'nailStyle', 'visitTime']);
     expect(path('skin')).toEqual(['skinService', 'skinConcern', 'visitTime']);
+  });
+});
+
+describe("men's booking flows", () => {
+  // Walks a flow with the given choices (first option otherwise) and returns the questions asked.
+  const asked = (id, choices) => {
+    const flow = bookingFlows.men[id];
+    const answers = {};
+    for (let s = flow.start; s; s = getNextStepId(flow, s, answers[s], answers)) {
+      answers[s] = choices[s] ?? flow.steps[s].options[0];
+    }
+    return Object.keys(answers);
+  };
+
+  it('ask about hair only, beard only, or both', () => {
+    expect(asked('hair', { groomingType: 'Hair', hairService: ['Hair Spa'] })).toEqual(['groomingType', 'hairService', 'bookingTime']);
+    expect(asked('hair', { groomingType: 'Beard & Shave' })).toEqual(['groomingType', 'beardService', 'bookingTime']);
+    expect(asked('hair', { groomingType: 'Hair + Beard', hairService: ['Haircut & Styling', 'Hair Spa'] })).toEqual([
+      'groomingType', 'hairService', 'haircutStyle', 'beardService', 'bookingTime',
+    ]);
+  });
+
+  it('ask about wedding functions only for grooms, and makeup finish only if wanted', () => {
+    expect(asked('bridal', { occasion: 'My Wedding (Groom)', groomServices: ['Groom Makeup'] })).toEqual([
+      'occasion', 'functions', 'groomServices', 'makeupFinish', 'eventDate', 'location',
+    ]);
+    expect(asked('bridal', { occasion: 'Party / Special Event', groomServices: ['Beard Styling / Shave'] })).toEqual([
+      'occasion', 'groomServices', 'eventDate', 'location',
+    ]);
+  });
+
+  it('ask about shaving only for razor bumps', () => {
+    expect(asked('skin', { skinConcern: ['Razor Bumps / Ingrown Hair'] })).toContain('shavingHabit');
+    expect(asked('skin', { skinConcern: ['Acne / Blemishes'] })).not.toContain('shavingHabit');
+  });
+});
+
+describe('booking several services together', () => {
+  const combine = (client, ids) => combineFlows(bookingFlows[client], ids, sharedVisit);
+  const labels = (step) => step.options.map((o) => normaliseOption(o).label);
+  const asked = (flow) => {
+    const answers = {};
+    for (let s = flow.start; s; s = getNextStepId(flow, s, answers[s], answers)) {
+      const [first] = labels(flow.steps[s]);
+      answers[s] = flow.steps[s].multiple ? [first] : first;
+    }
+    return Object.keys(answers);
+  };
+
+  it('asks exactly the normal questions for a single service', () => {
+    for (const client of ['women', 'men']) {
+      for (const id of Object.keys(bookingFlows[client])) {
+        const strip = (list) => list.map((s) => s.replace(`${id}/`, ''));
+        expect(strip(asked(combine(client, [id])))).toEqual(asked(bookingFlows[client][id]));
+      }
+    }
+  });
+
+  it('works for every combination: no broken links, and "when" is asked once, last', () => {
+    for (const client of ['women', 'men']) {
+      const ids = Object.keys(bookingFlows[client]);
+      for (let mask = 1; mask < 2 ** ids.length; mask += 1) {
+        const chosen = ids.filter((_, i) => mask & (1 << i));
+        if (chosen.length < 2) continue;
+        const flow = combine(client, chosen);
+        for (const [id, step] of Object.entries(flow.steps)) {
+          expect(new Set(labels(step)).size, id).toBe(step.options.length);
+          expect(step.question, id).toBeTruthy();
+        }
+        const path = asked(flow);
+        expect(path.at(-1)).toBe('visit');
+        expect(path.some((s) => /(visit|booking)Time/.test(s))).toBe(false);
+        for (const id of chosen) expect(path.some((s) => s.startsWith(`${id}/`))).toBe(true);
+        const timed = chosen.filter((id) => id !== 'bridal');
+        expect(flow.steps.visit.sources.map((s) => s.serviceId)).toEqual(timed);
+        expect(labels(flow.steps.visit).includes(sharedVisit.eventOption)).toBe(chosen.includes('bridal'));
+      }
+    }
+  });
+
+  it('does not ask grooms about services they chose separately', () => {
+    const step = combine('men', ['bridal', 'hair', 'nails']).steps['bridal/groomServices'];
+    expect(labels(step)).toEqual(['Facial & Skin Prep', 'Groom Makeup', 'Need Guidance', 'Nothing Else']);
+    expect(labels(combine('men', ['bridal']).steps['bridal/groomServices'])).toHaveLength(6);
+  });
+
+  it('drops answers that are no longer offered when the services change', () => {
+    const flow = combine('men', ['bridal', 'hair']);
+    expect(
+      keepValidAnswers(flow, {
+        'bridal/groomServices': ['Haircut & Hairstyling', 'Groom Makeup'],
+        'nails/nailService': ['Manicure'],
+        'hair/groomingType': 'Hair',
+      }),
+    ).toEqual({ 'bridal/groomServices': ['Groom Makeup'], 'hair/groomingType': 'Hair' });
+  });
+});
+
+describe('picking a date', () => {
+  it('is offered on every question about timing, and only there', () => {
+    for (const flows of Object.values(bookingFlows)) {
+      for (const flow of Object.values(flows)) {
+        for (const [id, step] of Object.entries(flow.steps)) {
+          const timing = Boolean(step.visitTime) || id === 'eventDate';
+          expect(step.options.some((o) => o.date), id).toBe(timing);
+        }
+      }
+    }
+    for (const ids of [['hair', 'nails'], ['bridal', 'hair']]) {
+      expect(combineFlows(bookingFlows.women, ids, sharedVisit).steps.visit.options.at(-1).date).toBe(true);
+    }
+  });
+
+  it('saves the date in plain words, and keeps it when the services change', () => {
+    expect(formatAnswer('2026-12-19')).toBe('Sat, 19 Dec 2026');
+    const flow = combineFlows(bookingFlows.women, ['hair', 'nails'], sharedVisit);
+    expect(keepValidAnswers(flow, { visit: '2026-12-19', 'hair/hairLength': '2026-12-19' })).toEqual({ visit: '2026-12-19' });
+    expect(getNextStepId(bookingFlows.women.bridal, 'eventDate', '2026-12-19')).toBe('package');
   });
 });
 

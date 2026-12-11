@@ -17,8 +17,11 @@ export class EnquiryError extends Error {}
 
 /**
  * @param {{
- *   serviceId: string,
- *   answers: Record<string, string>,   // question id → chosen answer
+ *   clientType: string,                // 'Women' or 'Men'
+ *   services: {                       // one or more
+ *     serviceId: string,
+ *     answers: Record<string, string>, // question id → chosen answer
+ *   }[],
  *   contact: { name: string, phone: string, email: string, notes: string },
  * }} enquiry
  * Throws an EnquiryError if the enquiry was not saved.

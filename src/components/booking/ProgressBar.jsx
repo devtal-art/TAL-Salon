@@ -1,10 +1,10 @@
 // "Step 2 of 5" + a thin bar. `total` is unknown until a service is chosen.
 export default function ProgressBar({ current, total }) {
-  const percent = total ? Math.round((current / total) * 100) : 8;
+  const percent = total ? Math.round((current / total) * 100) : current * 8;
   return (
     <div>
       <p className="text-eyebrow uppercase text-ink">
-        {total ? `Step ${current} of ${total}` : 'Step 1'}
+        {total ? `Step ${current} of ${total}` : `Step ${current}`}
       </p>
       <div
         className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#efe8e1]"

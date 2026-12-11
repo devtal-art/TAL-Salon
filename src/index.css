@@ -3,13 +3,15 @@
 /*
   "Frame" layout: on computer screens each home section fills exactly the
   visible area below the header, so menu links show a whole section at once.
-    frame:  computer-sized windows (1024px+ wide and not too short)
+    frame:  computer-sized windows (1024px+ wide, landscape and not too short)
     snug:   frame on a short laptop window – tighter spacing
     tiny:   frame on a very short window – only the essentials
+    roomy:  large, tall window – bigger answer buttons in the booking form
 */
-@custom-variant frame (@media (min-width: 1024px) and (min-height: 600px));
+@custom-variant frame (@media (min-width: 1024px) and (min-height: 600px) and (orientation: landscape));
 @custom-variant snug (@media (min-width: 1024px) and (min-height: 600px) and (max-height: 779px));
 @custom-variant tiny (@media (min-width: 1024px) and (min-height: 600px) and (max-height: 689px));
+@custom-variant roomy (@media (min-width: 1280px) and (min-height: 820px));
 
 /*
   TAL Salon brand palette
@@ -113,6 +115,11 @@
   }
 
   html {
+    /* Very large monitors (2K / 4K): everything grows with the screen, instead
+       of sitting small in the middle. Other screens keep the normal size. */
+    @media (min-width: 2000px) {
+      font-size: max(100%, min(0.78vw, 1.55vh));
+    }
     scroll-behavior: smooth;
     scroll-padding-top: var(--header-h);
   }
