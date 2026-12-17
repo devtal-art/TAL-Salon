@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { HiOutlinePencil } from 'react-icons/hi';
+import { HiArrowLeft } from 'react-icons/hi';
+import { SelectionSummary } from './Selection';
 
 const PHONE_DIGITS = /^\+?\d{7,15}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -34,10 +35,10 @@ const inputClass = (hasError) =>
   }`;
 
 /**
- * Final step: shows a summary of the answers (each editable, grouped by service)
+ * Final step: shows what was chosen (`selection`, see SelectionSummary)
  * and collects the client's contact details.
  */
-export default function ContactStep({ serviceName, serviceNames, summary, contact, onChange, onEdit, onEditServices, onSubmit, status, errorMessage, headingRef }) {
+export default function ContactStep({ selection, contact, onChange, onBack, onSubmit, status, errorMessage, headingRef }) {
   const [errors, setErrors] = useState({});
   const [attempted, setAttempted] = useState(false);
 
@@ -66,31 +67,6 @@ export default function ContactStep({ serviceName, serviceNames, summary, contac
 
   const sending = status === 'sending';
 
-  const groups = summary.map(({ title, items }) => (
-      <div key={title} className="mt-2">
-        {summary.length > 1 && <h3 className="text-body-sm font-medium text-ink">{title}</h3>}
-        <dl className="mt-1 divide-y divide-rose/60 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] lg:gap-x-4 lg:divide-y-0">
-          {items.map((item) => (
-            <div key={item.stepId} className="flex items-center justify-between gap-2 py-2 sm:gap-4 sm:py-2.5 lg:py-1">
-              <div className="min-w-0 flex-1">
-                <dt className="text-caption text-mocha lg:truncate" title={item.question}>{item.question}</dt>
-                <dd className="text-body-sm font-medium text-ink">{item.answer}</dd>
-              </div>
-              <button
-                type="button"
-                onClick={() => onEdit(item.stepId)}
-                className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-full text-caption text-mocha hover:bg-rose/40 hover:text-ink sm:px-3"
-                aria-label={`Change answer: ${item.question}`}
-              >
-                <HiOutlinePencil className="text-base sm:text-sm" aria-hidden="true" />
-                <span className="hidden sm:inline lg:hidden">Change</span>
-              </button>
-            </div>
-          ))}
-        </dl>
-      </div>
-    ));
-
   return (
     <form onSubmit={handleSubmit} noValidate className="animate-fade-up">
       <h2 ref={headingRef} tabIndex={-1} className="text-question text-ink outline-none">
@@ -98,32 +74,7 @@ export default function ContactStep({ serviceName, serviceNames, summary, contac
       </h2>
       <p className="mt-2 text-body text-mocha">Our team will contact you to confirm your appointment.</p>
 
-      <div className="mt-5 rounded-2xl border border-gold/40 bg-cream/70 px-4 py-3 sm:p-5 lg:mt-4 lg:py-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="text-eyebrow uppercase text-mocha">
-            Your selection · <span className="sm:whitespace-nowrap">{serviceName}</span>
-          </p>
-          <button
-            type="button"
-            onClick={onEditServices}
-            className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-gold/60 bg-white px-3 text-caption text-mocha hover:border-ink hover:text-ink"
-          >
-            Change services
-          </button>
-        </div>
-        {summary.length > 1 ? (
-          // Several services: closed at first, so the contact fields are not pushed far down.
-          <>
-            <p className="mt-1 text-body-sm font-medium text-ink">{serviceNames.join(' · ')}</p>
-            <details className="mt-1">
-              <summary className="cursor-pointer py-2 text-body-sm text-mocha hover:text-ink">Review or change your answers</summary>
-              {groups}
-            </details>
-          </>
-        ) : (
-          groups
-        )}
-      </div>
+      <SelectionSummary {...selection} />
 
       <div className="mt-6 grid gap-5 md:grid-cols-2 lg:mt-4 lg:gap-4">
         <Field id="contact-name" label="Full name" error={errors.name}>
@@ -200,13 +151,22 @@ export default function ContactStep({ serviceName, serviceNames, summary, contac
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={sending}
-        className="mt-8 lg:mt-5 inline-flex w-full items-center justify-center rounded-full bg-ink px-8 py-4 text-label text-cream transition-colors hover:bg-mocha disabled:cursor-wait disabled:opacity-70 sm:w-auto"
-      >
-        {sending ? 'Sending…' : 'Send Enquiry'}
-      </button>
+      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center lg:mt-5">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-gold bg-white px-6 text-label text-ink transition-colors hover:border-ink hover:bg-ink hover:text-cream"
+        >
+          <HiArrowLeft aria-hidden="true" /> Back
+        </button>
+        <button
+          type="submit"
+          disabled={sending}
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-8 py-3.5 text-label text-cream transition-colors hover:bg-mocha disabled:cursor-wait disabled:opacity-70"
+        >
+          {sending ? 'Sending…' : 'Send Enquiry'}
+        </button>
+      </div>
     </form>
   );
 }

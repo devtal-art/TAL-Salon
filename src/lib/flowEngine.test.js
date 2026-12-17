@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { bookingFlows, clientTypes, sharedVisit } from '../data/bookingFlow';
-import { services } from '../data/services';
-import { combineFlows, countRemainingSteps, formatAnswer, getNextStepId, keepValidAnswers, normaliseOption, validateFlows } from './flowEngine';
+import { bookingOrder, services } from '../data/services';
+import {
+  askedSteps,
+  combineFlows,
+  formatAnswer,
+  getNextStepId,
+  keepValidAnswers,
+  normaliseOption,
+  toggleAnswer,
+  validateFlows,
+} from './flowEngine';
 
 describe('booking flows (real content)', () => {
   it('have no broken links, loops or unreachable questions', () => {
@@ -9,6 +18,7 @@ describe('booking flows (real content)', () => {
   });
 
   it('exist for every service shown on the home page, and vice versa', () => {
+    expect([...bookingOrder].sort()).toEqual(services.map((s) => s.id).sort());
     expect(Object.keys(bookingFlows)).toEqual(clientTypes.map((c) => c.id));
     for (const flows of Object.values(bookingFlows)) {
       expect(Object.keys(flows).sort()).toEqual(services.map((s) => s.id).sort());
@@ -19,7 +29,7 @@ describe('booking flows (real content)', () => {
     const path = (id) => {
       const flow = bookingFlows.women[id];
       const ids = [];
-      for (let s = flow.start; s; s = getNextStepId(flow, s, flow.steps[s].options[0])) ids.push(s);
+      for (let s = flow.start; s; s = getNextStepId(flow, s, normaliseOption(flow.steps[s].options[0]).label)) ids.push(s);
       return ids;
     };
     expect(path('bridal')).toEqual(['makeupType', 'eventDate', 'package', 'location']);
@@ -35,7 +45,7 @@ describe("men's booking flows", () => {
     const flow = bookingFlows.men[id];
     const answers = {};
     for (let s = flow.start; s; s = getNextStepId(flow, s, answers[s], answers)) {
-      answers[s] = choices[s] ?? flow.steps[s].options[0];
+      answers[s] = choices[s] ?? normaliseOption(flow.steps[s].options[0]).label;
     }
     return Object.keys(answers);
   };
@@ -75,33 +85,42 @@ describe('booking several services together', () => {
     return Object.keys(answers);
   };
 
-  it('asks exactly the normal questions for a single service', () => {
+  it('asks every question of a single service, with date and place at the end', () => {
     for (const client of ['women', 'men']) {
       for (const id of Object.keys(bookingFlows[client])) {
-        const strip = (list) => list.map((s) => s.replace(`${id}/`, ''));
-        expect(strip(asked(combine(client, [id])))).toEqual(asked(bookingFlows[client][id]));
+        const own = bookingFlows[client][id];
+        const isLast = (s) => Boolean(own.steps[s].atEnd || own.steps[s].visitTime);
+        const normal = asked(own);
+        const expected = [...normal.filter((s) => !isLast(s)), ...normal.filter(isLast)];
+        const flow = combine(client, [id]);
+        expect(asked(flow).map((s) => flow.steps[s].sources[0].stepId)).toEqual(expected);
       }
     }
+    expect(combine('women', ['skin']).steps.visit.options).toContain('Just Exploring');
   });
 
-  it('works for every combination: no broken links, and "when" is asked once, last', () => {
+  it('works for every combination: date and place are asked last, and only once', () => {
     for (const client of ['women', 'men']) {
       const ids = Object.keys(bookingFlows[client]);
       for (let mask = 1; mask < 2 ** ids.length; mask += 1) {
         const chosen = ids.filter((_, i) => mask & (1 << i));
-        if (chosen.length < 2) continue;
         const flow = combine(client, chosen);
         for (const [id, step] of Object.entries(flow.steps)) {
           expect(new Set(labels(step)).size, id).toBe(step.options.length);
           expect(step.question, id).toBeTruthy();
         }
         const path = asked(flow);
-        expect(path.at(-1)).toBe('visit');
-        expect(path.some((s) => /(visit|booking)Time/.test(s))).toBe(false);
-        for (const id of chosen) expect(path.some((s) => s.startsWith(`${id}/`))).toBe(true);
         const timed = chosen.filter((id) => id !== 'bridal');
-        expect(flow.steps.visit.sources.map((s) => s.serviceId)).toEqual(timed);
-        expect(labels(flow.steps.visit).includes(sharedVisit.eventOption)).toBe(chosen.includes('bridal'));
+        expect(path.filter((s) => flow.steps[s].last)).toEqual([
+          ...(chosen.includes('bridal') ? ['bridal/eventDate', 'bridal/location'] : []),
+          ...(timed.length ? ['visit'] : []),
+        ]);
+        expect(path.findIndex((s) => flow.steps[s].last)).toBe(path.findLastIndex((s) => !flow.steps[s].last) + 1);
+        for (const id of chosen) expect(path.some((s) => s.startsWith(`${id}/`))).toBe(true);
+        if (timed.length) expect(flow.steps.visit.sources.map((s) => s.serviceId)).toEqual(timed);
+        if (timed.length && chosen.length > 1) {
+          expect(labels(flow.steps.visit).includes(sharedVisit.eventOption)).toBe(chosen.includes('bridal'));
+        }
       }
     }
   });
@@ -143,7 +162,6 @@ describe('picking a date', () => {
     expect(formatAnswer('2026-12-19')).toBe('Sat, 19 Dec 2026');
     const flow = combineFlows(bookingFlows.women, ['hair', 'nails'], sharedVisit);
     expect(keepValidAnswers(flow, { visit: '2026-12-19', 'hair/hairLength': '2026-12-19' })).toEqual({ visit: '2026-12-19' });
-    expect(getNextStepId(bookingFlows.women.bridal, 'eventDate', '2026-12-19')).toBe('package');
   });
 });
 
@@ -170,9 +188,10 @@ describe('if / else branching', () => {
     expect(getNextStepId(flow, 'when', 'Soon')).toBeNull();
   });
 
-  it('counts remaining steps along the chosen branch', () => {
-    expect(countRemainingSteps(flow, 'where', { where: 'Home' })).toBe(3);
-    expect(countRemainingSteps(flow, 'where', { where: 'Salon' })).toBe(2);
+  it('lists the questions along the chosen branch', () => {
+    expect(askedSteps(flow, { where: 'Home' })).toEqual(['where', 'area', 'when']);
+    expect(askedSteps(flow, { where: 'Salon' })).toEqual(['where', 'when']);
+    expect(askedSteps(flow)).toEqual(['where', 'when']);
   });
 
   it('reports broken links, loops and unreachable steps', () => {
@@ -201,7 +220,9 @@ describe('if / else branching', () => {
       },
     };
     expect(getNextStepId(multi, 'pick', ['A', 'C'])).toBe('when');
-    expect(countRemainingSteps(multi, 'pick', { pick: ['A', 'B'] })).toBe(2);
+    expect(askedSteps(multi, { pick: ['A', 'B'] })).toEqual(['pick', 'when']);
+    expect(toggleAnswer(multi.steps.pick, ['C'], 'A')).toEqual(['A', 'C']);
+    expect(toggleAnswer(multi.steps.pick, ['A', 'C'], 'A')).toEqual(['C']);
     expect(formatAnswer(['A', 'C'])).toBe('A, C');
     expect(formatAnswer('Soon')).toBe('Soon');
     const bad = { x: { start: 'p', steps: { p: { question: 'P', multiple: true, options: [{ label: 'A', next: 'p' }], next: null } } } };

@@ -5,17 +5,20 @@
 // How the form works:
 //   1. Welcome message + "Who is this appointment for?" (Women / Men)
 //   2. "What services are you looking for today?" – one or more.
-//   3. IF Women → each chosen service's questions in `womenFlows`,
-//      ELSE (Men) → each chosen service's questions in `menFlows`.
-//   4. After the last question → contact details → thank-you message.
+//   3. The questions of every chosen service, side by side on one page:
+//      IF Women → `womenFlows`, ELSE (Men) → `menFlows`.
+//   4. The questions about date and place (`atEnd` / `visitTime` below), once for all services.
+//   5. Contact details → thank-you message.
 //
 // Each service has a `start` step and a list of `steps`. Every step has:
 //   question : the text shown to the client
 //   options  : the answers they can pick
 //   next     : the id of the step that comes after it (null = last question)
-//   multiple : (optional) true = "select all that apply" – the client can pick
-//              several answers, then presses Continue. They are saved together
-//              in one Sheet cell, e.g. "Hair Colouring, Hair Spa".
+//   multiple : (optional) true = "select all that apply". The answers are saved
+//              together in one Sheet cell, e.g. "Hair Colouring, Hair Spa".
+//
+// The options of a service's first question also have a `photo` (its name in
+// src/assets/images) and a short `note` shown under the label.
 //
 // Extra branching (optional): an option can be written as an object with its
 // own `next`, which overrides the step's `next` – that is an IF inside a flow
@@ -31,10 +34,13 @@
 //
 //   showIf: { step: 'hairService', is: ['Haircut & Styling'] },
 //
-// When the client chooses SEVERAL services, their questions are asked one service
-// after another (combineFlows in src/lib/flowEngine.js), without repeating any:
-//   visitTime: true       marks a service's "When would you like to visit?" step.
-//                         It is asked once, at the very end (`sharedVisit` below).
+// Questions about date and place are kept for their own page after all the others:
+//   atEnd: true           asked there, e.g. "Where would you like the service?".
+//   visitTime: true       marks a service's "When would you like to visit?" step. Also
+//                         asked there, and only once IF several services are chosen
+//                         (`sharedVisit` below).
+//
+// More options (combineFlows in src/lib/flowEngine.js joins the chosen services):
 //   coveredBy: 'hair'     on an option: hidden IF that service was chosen too,
 //                         because its own questions already ask about it. The step
 //                         then uses its `coveredQuestion` and adds `coveredOption`.
@@ -88,10 +94,16 @@ const womenFlows = {
       makeupType: {
         question: 'What type of makeup service are you looking for?',
         multiple: true,
-        options: ['Bridal Makeup', 'Engagement Makeup', 'Wedding Guest Makeup', 'Party Makeup'],
+        options: [
+          { label: 'Bridal Makeup', photo: 'bridal/6', note: 'Your complete wedding-day look' },
+          { label: 'Engagement Makeup', photo: 'bridal/2', note: 'A soft, radiant look for your engagement' },
+          { label: 'Wedding Guest Makeup', photo: 'bridal/1', note: 'A polished look for every function' },
+          { label: 'Party Makeup', photo: 'clients/women', note: 'A glamorous look for any celebration' },
+        ],
         next: 'eventDate',
       },
       eventDate: {
+        atEnd: true,
         question: 'When is your event?',
         options: ['Within 7 days', 'Within 15 days', 'Within 1 month', 'Within 3 months', 'More than 3 months', pickDate],
         next: 'package',
@@ -102,6 +114,7 @@ const womenFlows = {
         next: 'location',
       },
       location: {
+        atEnd: true,
         question: 'Where would you like the service?',
         options: ['At TAL Salon', 'At Wedding Venue', 'At Home', 'Not Decided'],
         next: null,
@@ -116,12 +129,12 @@ const womenFlows = {
         question: 'What hair service are you interested in?',
         multiple: true,
         options: [
-          'Haircut & Styling',
-          'Hair Colouring',
-          'Hair Treatments',
-          'Hair Spa',
-          'Hair Styling for Events',
-          'Hair Consultation',
+          { label: 'Haircut & Styling', photo: 'hair/2', note: 'A fresh cut, beautifully finished' },
+          { label: 'Hair Colouring', photo: 'hair/3', note: 'A new shade or a colour refresh' },
+          { label: 'Hair Treatments', photo: 'hair/6', note: 'Care for dry, damaged or frizzy hair' },
+          { label: 'Hair Spa', photo: 'hair/1', note: 'Relaxing, nourishing hair care' },
+          { label: 'Hair Styling for Events', photo: 'hair/5', note: 'Special styling for your big day' },
+          { label: 'Hair Consultation', photo: 'clients/women', note: 'Advice on what suits you best' },
         ],
         next: 'hairLength',
       },
@@ -145,7 +158,14 @@ const womenFlows = {
       nailService: {
         question: 'Which nail service are you looking for?',
         multiple: true,
-        options: ['Manicure', 'Pedicure', 'Nail Art', 'Nail Extensions', 'Nail Enhancement', 'Nail Consultation'],
+        options: [
+          { label: 'Manicure', photo: 'nails/5', note: 'Neat nails and soft hands' },
+          { label: 'Pedicure', photo: 'nails/3', note: 'Fresh, well-cared-for feet' },
+          { label: 'Nail Art', photo: 'nails/7', note: 'From simple details to creative designs' },
+          { label: 'Nail Extensions', photo: 'nails/1', note: 'Extra length in the shape you like' },
+          { label: 'Nail Enhancement', photo: 'nails/2', note: 'A stronger, longer-lasting finish' },
+          { label: 'Nail Consultation', photo: 'nails/6', note: 'Advice on what suits you best' },
+        ],
         next: 'nailStyle',
       },
       nailStyle: {
@@ -176,11 +196,11 @@ const womenFlows = {
         question: 'What type of skin service are you interested in?',
         multiple: true,
         options: [
-          'Facial Treatments',
-          'Skincare',
-          'Skin Rejuvenation',
-          'Aesthetic Treatments',
-          'Need Professional Guidance',
+          { label: 'Facial Treatments', photo: 'skin/2', note: 'Cleanse, refresh and glow' },
+          { label: 'Skincare', photo: 'skin/6', note: 'Everyday care for healthy skin' },
+          { label: 'Skin Rejuvenation', photo: 'skin/3', note: 'For brighter, fresher-looking skin' },
+          { label: 'Aesthetic Treatments', photo: 'skin/1', note: 'Advanced care for your skin goals' },
+          { label: 'Need Professional Guidance', photo: 'skin/5', note: 'We will help you choose' },
         ],
         next: 'skinConcern',
       },
@@ -215,7 +235,12 @@ const menFlows = {
     steps: {
       occasion: {
         question: 'What are you getting ready for?',
-        options: ['My Wedding (Groom)', 'Engagement / Roka', 'Wedding Guest / Groomsman', 'Party / Special Event'],
+        options: [
+          { label: 'My Wedding (Groom)', photo: 'men-bridal/2', note: 'Your complete wedding-day look' },
+          { label: 'Engagement / Roka', photo: 'men-bridal/1', note: 'Look your best for the first big day' },
+          { label: 'Wedding Guest / Groomsman', photo: 'men-bridal/3', note: 'Sharp and ready for every function' },
+          { label: 'Party / Special Event', photo: 'men-bridal/4', note: 'A clean, polished look for the occasion' },
+        ],
         next: 'functions',
       },
       functions: {
@@ -247,11 +272,13 @@ const menFlows = {
         next: 'eventDate',
       },
       eventDate: {
+        atEnd: true,
         question: 'When is your event?',
         options: ['Within 7 days', 'Within 15 days', 'Within 1 month', 'Within 3 months', 'More than 3 months', pickDate],
         next: 'location',
       },
       location: {
+        atEnd: true,
         question: 'Where would you like the service?',
         options: ['At TAL Salon', 'At Wedding Venue', 'At Home', 'Not Decided'],
         next: null,
@@ -265,7 +292,11 @@ const menFlows = {
     steps: {
       groomingType: {
         question: 'What would you like to book?',
-        options: ['Hair', 'Beard & Shave', 'Hair + Beard'],
+        options: [
+          { label: 'Hair', photo: 'men-hair/2', note: 'Cuts, colour and hair care' },
+          { label: 'Beard & Shave', photo: 'men-hair/3', note: 'Trims, shaping and clean shaves' },
+          { label: 'Hair + Beard', photo: 'men-hair/1', note: 'Both together in one visit' },
+        ],
         next: 'hairService',
       },
       hairService: {
@@ -319,12 +350,12 @@ const menFlows = {
         question: 'Which hand & foot service are you looking for?',
         multiple: true,
         options: [
-          'Manicure',
-          'Pedicure',
-          'Nail Trim & Buffing',
-          'Cracked Heel Care',
-          'Hand / Foot Massage',
-          'Need Suggestions',
+          { label: 'Manicure', photo: 'men-nails/1', note: 'Neat nails and clean hands' },
+          { label: 'Pedicure', photo: 'men-nails/3', note: 'Fresh, well-cared-for feet' },
+          { label: 'Nail Trim & Buffing', photo: 'men-nails/1', note: 'Quick and tidy nail care' },
+          { label: 'Cracked Heel Care', photo: 'men-nails/2', note: 'Smoother, softer heels' },
+          { label: 'Hand / Foot Massage', photo: 'men-nails/4', note: 'Relax tired hands and feet' },
+          { label: 'Need Suggestions', photo: 'clients/men', note: 'We will help you choose' },
         ],
         next: 'careGoal',
       },
@@ -351,12 +382,12 @@ const menFlows = {
         question: 'What type of skin service are you interested in?',
         multiple: true,
         options: [
-          'Facial / Clean-Up',
-          'De-Tan',
-          'Beard-Area Skin Care',
-          'Skin Rejuvenation',
-          'Aesthetic Treatments',
-          'Need Professional Guidance',
+          { label: 'Facial / Clean-Up', photo: 'men-skin/1', note: 'Deep clean for fresh skin' },
+          { label: 'De-Tan', photo: 'men-skin/4', note: 'For tanned or uneven skin' },
+          { label: 'Beard-Area Skin Care', photo: 'men-hair/3', note: 'Comfort for skin under the beard' },
+          { label: 'Skin Rejuvenation', photo: 'men-skin/3', note: 'For brighter, fresher-looking skin' },
+          { label: 'Aesthetic Treatments', photo: 'men-skin/2', note: 'Advanced care for your skin goals' },
+          { label: 'Need Professional Guidance', photo: 'clients/men', note: 'We will help you choose' },
         ],
         next: 'skinConcern',
       },

@@ -41,61 +41,109 @@ export function getNextStepId(flow, stepId, answer, answers = {}) {
 }
 
 /**
- * Joins the flows of all the chosen services into one flow, asked one service
- * after another. Step ids become "hair/hairLength", and each step lists its
+ * Joins the flows of all the chosen services into one flow: first every service's
+ * own questions, service after service, then the ones about date and place
+ * (`last: true`). Step ids become "hair/hairLength", and each step lists its
  * `sources` – the service question(s) its answer belongs to.
- * With several services, "When would you like to visit?" is asked once at the end
- * (step "visit") and options covered by another chosen service are left out.
+ * "When would you like to visit?" is always the step "visit", asked once however
+ * many services there are. Options covered by another chosen service are left out.
  */
 export function combineFlows(flows, serviceIds, sharedVisit) {
   const steps = {};
-  const visits = serviceIds.flatMap((serviceId) =>
-    Object.keys(flows[serviceId].steps)
-      .filter((stepId) => flows[serviceId].steps[stepId].visitTime)
-      .map((stepId) => ({ serviceId, stepId })),
-  );
-  const shareVisit = serviceIds.length > 1 && visits.length > 0;
+  const isLast = (step) => Boolean(step.atEnd || step.visitTime);
+  const findSteps = (test) =>
+    serviceIds.flatMap((serviceId) =>
+      Object.keys(flows[serviceId].steps)
+        .filter((stepId) => test(flows[serviceId].steps[stepId]))
+        .map((stepId) => ({ serviceId, stepId })),
+    );
+  const visits = findSteps((step) => step.visitTime);
+  const lastIds = [
+    ...findSteps((step) => step.atEnd).map(({ serviceId, stepId }) => `${serviceId}/${stepId}`),
+    ...(visits.length ? ['visit'] : []),
+  ];
   const startOf = (serviceId) => `${serviceId}/${flows[serviceId].start}`;
 
   serviceIds.forEach((serviceId, i) => {
     const flow = flows[serviceId];
-    const after = serviceIds[i + 1] ? startOf(serviceIds[i + 1]) : shareVisit ? 'visit' : null;
+    const after = serviceIds[i + 1] ? startOf(serviceIds[i + 1]) : (lastIds[0] ?? null);
+    // Questions kept for the end are passed over here.
     const rename = (next) => {
       if (next === undefined) return undefined;
-      return next === null || (shareVisit && flow.steps[next].visitTime) ? after : `${serviceId}/${next}`;
+      let id = next;
+      while (id && isLast(flow.steps[id])) id = flow.steps[id].next;
+      return id ? `${serviceId}/${id}` : after;
     };
     for (const [stepId, step] of Object.entries(flow.steps)) {
-      if (shareVisit && step.visitTime) continue;
+      if (step.visitTime) continue;
+      const id = `${serviceId}/${stepId}`;
       const all = step.options.map(normaliseOption);
       const options = all.filter((o) => !serviceIds.includes(o.coveredBy));
       const covered = options.length < all.length;
-      steps[`${serviceId}/${stepId}`] = {
+      steps[id] = {
         ...step,
         question: covered ? step.coveredQuestion : step.question,
-        options: [...options, ...(covered ? [step.coveredOption] : [])].map((o) => ({ ...o, next: rename(o.next) })),
-        next: rename(step.next),
+        options: [...options, ...(covered ? [step.coveredOption] : [])].map((o) => ({
+          ...o,
+          next: step.atEnd ? undefined : rename(o.next),
+        })),
+        next: step.atEnd ? (lastIds[lastIds.indexOf(id) + 1] ?? null) : rename(step.next),
         showIf: step.showIf && { ...step.showIf, step: `${serviceId}/${step.showIf.step}` },
+        last: isLast(step),
         serviceId,
         sources: [{ serviceId, stepId }],
       };
     }
   });
 
-  if (shareVisit) {
+  if (visits.length) {
+    const [{ serviceId, stepId }] = visits;
+    const own = flows[serviceId].steps[stepId];
     const hasEvent = visits.length < serviceIds.length;
-    steps.visit = {
+    const shared = {
       question: hasEvent ? sharedVisit.eventQuestion : sharedVisit.question,
       options: [
         ...sharedVisit.options,
         ...(hasEvent ? [sharedVisit.eventOption] : []),
         ...(sharedVisit.dateOption ? [sharedVisit.dateOption] : []),
       ],
+    };
+    steps.visit = {
+      ...(serviceIds.length > 1 ? shared : { question: own.question, options: own.options }),
       next: null,
-      serviceId: visits[visits.length - 1].serviceId,
+      last: true,
+      serviceId,
       sources: visits,
     };
   }
   return { start: startOf(serviceIds[0]), steps };
+}
+
+/**
+ * The ids of the questions to ask, in order, given the answers so far.
+ * Questions that depend on an answer (`showIf`) are included once it is given.
+ */
+export function askedSteps(flow, answers = {}) {
+  const asked = [];
+  const known = {}; // only answers on this path count for `showIf` rules
+  let current = flow.start;
+  while (current && !asked.includes(current)) {
+    asked.push(current);
+    known[current] = answers[current];
+    current = getNextStepId(flow, current, answers[current], known);
+  }
+  return asked;
+}
+
+/** Adds or removes one answer of a "select all that apply" question, keeping the options' order. */
+export function toggleAnswer(step, picked = [], label) {
+  const options = step.options.map(normaliseOption);
+  const isExclusive = (l) => options.some((o) => o.label === l && o.exclusive);
+  let next;
+  if (picked.includes(label)) next = picked.filter((l) => l !== label);
+  else if (isExclusive(label)) next = [label];
+  else next = [...picked.filter((l) => !isExclusive(l)), label];
+  return options.map((o) => o.label).filter((l) => next.includes(l));
 }
 
 /** Drops answers that the flow no longer offers (after the chosen services change). */
@@ -117,25 +165,6 @@ function isAsked(step, answers) {
   if (!step?.showIf) return true;
   const given = [answers[step.showIf.step]].flat();
   return step.showIf.is.some((label) => given.includes(label));
-}
-
-/**
- * Number of questions still ahead of (and including) `stepId`, following the
- * already-chosen answers where known and the default path otherwise.
- * Used for the progress bar.
- */
-export function countRemainingSteps(flow, stepId, answers = {}) {
-  let count = 0;
-  const walked = {}; // only answers on this path count for `showIf` rules
-  const seen = new Set();
-  let current = stepId;
-  while (current && !seen.has(current)) {
-    seen.add(current);
-    count += 1;
-    walked[current] = answers[current];
-    current = getNextStepId(flow, current, answers[current], walked);
-  }
-  return count;
 }
 
 /**

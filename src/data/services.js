@@ -4,6 +4,7 @@ import { getPhoto } from './photos';
 // it is also used in booking links, e.g. /book?service=hair&for=men
 //   sharedName  for everyone: home page top
 //   name, description, highlights, photo   what women see (home page, booking form)
+//   formPhoto   (optional) a different photo for the round button in the booking form
 //   men         what men see instead
 export const services = [
   {
@@ -32,6 +33,7 @@ export const services = [
       'Cuts, colour and care for every hair length – from everyday styling to hair spa, treatments and styling for your special events.',
     highlights: ['Haircut & Styling', 'Hair Colouring', 'Hair Spa', 'Event Styling'],
     photo: getPhoto('hair/1'),
+    formPhoto: getPhoto('hair/5'),
     imageAlt: 'Relaxing hair wash at the salon basin',
     men: {
       name: 'Hair & Beard',
@@ -39,6 +41,7 @@ export const services = [
         'Cuts, fades, colour and hair spa, plus beard trims, shaping and clean shaves.',
       highlights: ['Haircut & Fade', 'Beard Shaping', 'Clean Shave', 'Hair Colour'],
       photo: getPhoto('men-hair/1'),
+      formPhoto: getPhoto('men-hair/1'),
       imageAlt: 'Man with a fresh fade and shaped beard at the barber chair',
     },
   },
@@ -85,6 +88,9 @@ export const getService = (id, clientId) => {
   const service = services.find((s) => s.id === id);
   return clientId === 'men' ? { ...service, ...service.men } : service;
 };
+
+// The order of the services in the booking form.
+export const bookingOrder = ['bridal', 'hair', 'skin', 'nails'];
 
 // Photos on the "Who is this appointment for?" buttons.
 export const clientPhotos = { women: getPhoto('clients/women'), men: getPhoto('clients/men') };

@@ -4,7 +4,7 @@
 // (named after the service id; men's photos are in `men-<service id>`), plus:
 //   welcome      beside "Who is this appointment for?"
 //   clients      on its Women / Men buttons
-//   men-service  beside the men's "What service are you looking for today?"
+//   men-service  beside the men's "What services are you looking for today?"
 //   contact, men-contact, thank-you   beside the last steps
 // To add a photo to the booking form, just drop another .webp into the right folder.
 //
@@ -96,7 +96,7 @@ const shuffle = (list) => {
 
 // The photo beside "What service are you looking for today?". It is left out of
 // the random photos, so it never shows twice in a row.
-const servicePhotos = { women: 'bridal/6', men: 'men-service/1' };
+export const servicePhotos = { women: 'bridal/6', men: 'men-service/1' };
 
 const folderFor = (clientId, serviceId) => (clientId === 'men' ? `men-${serviceId}` : serviceId);
 
@@ -127,6 +127,14 @@ export const pickWelcomePhoto = () => {
   const names = shuffle(namesIn('welcome'));
   return names.find((name) => getPhoto(name).src !== last) ?? names[0];
 };
+
+/** A random photo of one of these services, leaving out the photos in `except` (their src). */
+export const pickServicePhoto = (clientId, serviceIds, except) =>
+  shuffle(
+    serviceIds.flatMap((serviceId) =>
+      namesIn(folderFor(clientId, serviceId)).map((name) => ({ ...getPhoto(name), serviceId })),
+    ),
+  ).find((photo) => !except.includes(photo.src));
 
 /**
  * Random photos for one visit to the booking form: each service's photos in a

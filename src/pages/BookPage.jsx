@@ -1,17 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { HiOutlineClock, HiOutlinePhone, HiOutlineSparkles } from 'react-icons/hi';
+import { reassurance } from '../components/booking/BookingBanner';
 import BookingWizard from '../components/booking/BookingWizard';
 import { clientTypes } from '../data/bookingFlow';
 import { services } from '../data/services';
 import { getStepPhoto, pickBookingPhotos, pickWelcomePhoto, rememberWelcomePhoto } from '../data/photos';
 import SilkWaves from '../components/decor/SilkWaves';
-
-const reassurance = [
-  { icon: HiOutlineClock, text: 'Takes only a minute or two' },
-  { icon: HiOutlineSparkles, text: 'Tailored to your needs' },
-  { icon: HiOutlinePhone, text: 'We call you back to confirm' },
-];
 
 export default function BookPage() {
   const [params] = useSearchParams();
@@ -24,7 +18,7 @@ export default function BookPage() {
   // Where the client is in the form – decides the photo and title beside it.
   const [{ picks, move, ...position }, setPosition] = useState(() => ({
     clientId: initialClientId, // 'women' or 'men', once chosen
-    serviceId: null, // the service the current question is about
+    serviceId: null, // the service whose photos are shown
     stepId: initialClientId ? 'service' : 'who',
     title: null,
     picks: pickBookingPhotos(),
@@ -46,6 +40,8 @@ export default function BookPage() {
     [],
   );
   const photo = getStepPhoto(picks, position, move);
+  // The question pages use the full width, with the photo in a banner below.
+  const wide = position.stepId === 'questions' || position.stepId === 'visit';
 
   useEffect(() => {
     if (position.stepId === 'who') rememberWelcomePhoto(photo.src);
@@ -58,14 +54,18 @@ export default function BookPage() {
   }, [nextPhoto.src]);
 
   return (
-    <section className="relative isolate overflow-hidden flex min-h-(--frame-h) flex-col bg-linear-to-br from-[#f8e9da] via-cream to-[#f6e6d4] py-4 sm:justify-center sm:py-8 lg:py-6">
+    <section className="relative isolate flex min-h-(--frame-h) flex-col overflow-clip bg-linear-to-br from-[#f8e9da] via-cream to-[#f6e6d4] py-4 sm:justify-center sm:py-8 lg:py-6">
       {/* Silk-wave pattern drifting in from two corners. */}
       <SilkWaves className="pointer-events-none absolute top-0 left-0 -z-10 h-[34rem] w-[34rem] sm:h-[44rem] sm:w-[44rem]" />
       <SilkWaves corner="bottom-right" className="pointer-events-none absolute right-0 bottom-0 -z-10 h-[30rem] w-[30rem] opacity-80 sm:h-[40rem] sm:w-[40rem]" />
       {/* Photo and form always share one height: the visible screen (up to 52rem),
           or taller when a step needs more room. */}
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] px-3 min-[400px]:px-4 sm:px-8 lg:min-h-[min(calc(var(--frame-h)-3rem),52rem)] lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-6 xl:gap-8">
-        <aside className="hidden lg:block">
+      <div
+        className={`mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] px-3 min-[400px]:px-4 sm:px-8 ${
+          wide ? '' : 'lg:min-h-[min(calc(var(--frame-h)-3rem),52rem)] lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-6 xl:gap-8'
+        }`}
+      >
+        {!wide && <aside className="hidden lg:block">
           <div className="flex h-full flex-col overflow-hidden rounded-[2rem] bg-ink">
             <div className="relative min-h-40 flex-1">
             <img
@@ -92,9 +92,9 @@ export default function BookPage() {
               </ul>
             </div>
           </div>
-        </aside>
+        </aside>}
 
-        <div className="mx-auto flex w-full max-w-3xl flex-col lg:max-w-none">
+        <div className={`mx-auto flex w-full flex-col lg:max-w-none ${wide ? '' : 'max-w-3xl'}`}>
           <h1 className="sr-only">Book an appointment at TAL Salon</h1>
           <BookingWizard
             key={`${initialClientId}/${initialServiceId}`}

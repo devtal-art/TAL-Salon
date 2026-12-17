@@ -1,7 +1,7 @@
 # TAL Salon – Website & Booking Form
 
 A one-page website for TAL Salon whose main job is to send visitors to a short,
-step-by-step booking form. The questions change depending on who the
+booking form. The questions change depending on who the
 appointment is for (women or men), the service and the answers (IF / ELSE logic).
 
 Built with React 19, Vite 7, Tailwind CSS v4 and React Router.
