@@ -119,6 +119,20 @@
     :root { --header-h: 3.5rem; }
   }
 
+  /* Tailwind v4 gives buttons the arrow cursor: show the hand on everything
+     clickable. Disabled controls keep their own cursor (not-allowed / wait). */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="date"]:not(:disabled),
+  input[type="submit"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   html {
     /* Very large monitors (2K / 4K): everything grows with the screen, instead
        of sitting small in the middle. Other screens keep the normal size. */

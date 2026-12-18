@@ -8,9 +8,9 @@ import { askedSteps, combineFlows, formatAnswer, keepValidAnswers, normaliseOpti
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { EnquiryError, submitEnquiry } from '../../lib/submitEnquiry';
 import BookingBanner from './BookingBanner';
+import ClientPicker from './ClientPicker';
 import ColumnEnd from './ColumnEnd';
 import ContactStep from './ContactStep';
-import OptionButton from './OptionButton';
 import QuestionCard from './QuestionCard';
 import { SelectionCard } from './Selection';
 import ServicePicker from './ServicePicker';
@@ -340,17 +340,14 @@ export default function BookingWizard({ initialClientId = null, initialServiceId
           className="mx-auto mt-3 block h-0.5 w-24 rounded-full bg-linear-to-r from-gold/0 via-gold to-gold/0 sm:w-32"
         />
         {page === WHO ? (
-          <div role="radiogroup" aria-label={question} className="mt-6 grid gap-3 sm:gap-4 md:grid-cols-2 lg:max-xl:gap-2.5 roomy:mt-8 roomy:gap-5">
-            {clientTypes.map((c) => (
-              <OptionButton
-                key={c.id}
-                size="large"
-                label={c.label}
-                photo={clientPhotos[c.id]}
-                selected={c.id === clientId}
-                onSelect={() => chooseClient(c.id)}
-              />
-            ))}
+          <div className="mt-7 roomy:mt-10">
+            <ClientPicker
+              clients={clientTypes}
+              photos={clientPhotos}
+              selected={clientId}
+              onSelect={chooseClient}
+              label={question}
+            />
           </div>
         ) : (
           <>
